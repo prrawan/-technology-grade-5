@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة التكنولوجيا | الصف الخامس الأساسي</title>
+<style>
+body{margin:0;background:#f8f6ef;color:#69394e;font:bold 18px/1.6 Tahoma,Arial,sans-serif}
+iframe{display:block;width:100%;height:100%;border:0}
+#course,#waiting{position:fixed;inset:0}
+#waiting,#loading{display:grid;place-content:center;text-align:center;background:#f8f6ef}
+[hidden]{display:none!important}
+dialog{width:min(760px,92vw);max-width:none;padding:0;border:1px solid #ded7ca;border-radius:20px;background:#fffdf6;color:inherit;overflow:hidden;box-shadow:0 16px 55px #30142b30}
+dialog::backdrop{background:#28142b38;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;border-bottom:1px solid #ded7ca}
+button{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:#69394e;color:white;font:inherit;font-size:15px;cursor:pointer}
+.stage{height:min(70vh,690px);height:min(70dvh,690px);position:relative}
+#loading{position:absolute;inset:0;background:#fffaf0}
+#loading strong{font-size:clamp(24px,5vw,36px)}
+#loading span{color:#55643a}
+</style>
+<body>
+<div id="waiting" role="status">نجهّز لك رحلة التكنولوجيا…</div>
+<dialog id="intro" aria-labelledby="title">
+  <header><strong id="title">ترحيب لين ويزن</strong><button id="skip">انتقل إلى الرئيسية</button></header>
+  <div class="stage">
+    <iframe id="welcome" title="افتح صندوق الرحلة مع لين ويزن" sandbox="allow-scripts"></iframe>
+    <div id="loading" role="status"><strong>افتح صندوق الرحلة</strong><span>لحظات ويطلّ علينا لين ويزن…</span></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const intro = document.getElementById('intro');
+  const welcome = document.getElementById('welcome');
+  const waiting = document.getElementById('waiting');
+  const course = document.createElement('iframe');
+  course.id = 'course';
+  course.title = document.title;
+  function loadCourse() {
+    if (course.isConnected) return;
+    course.src = 'course-v11.html' + (location.hash || '#main');
+    course.addEventListener('load', () => {
+      const page = course.contentWindow;
+      if (!page.document.getElementById('hero-title')) {
+        course.hidden = true;
+        waiting.innerHTML = '<a href="course-v11.html#main">افتح الصفحة الرئيسية</a>';
+        return;
+      }
+      waiting.hidden = true;
+      function syncAddress() {
+        history.replaceState(null, '', location.pathname + location.search + page.location.hash);
+        document.title = page.document.title;
+      }
+      page.addEventListener('hashchange', syncAddress);
+      if (location.hash) syncAddress();
+      if (!intro.open) course.focus();
+    });
+    document.body.insertBefore(course, waiting);
+  }
+  if (location.hash || !intro.showModal) {
+    loadCourse();
+    return;
+  }
+  document.getElementById('skip').onclick = () => intro.close();
+  window.addEventListener('message', event => {
+    if (event.source === welcome.contentWindow && event.data === 'technology-grade5:enter-home') intro.close();
+  });
+  intro.addEventListener('close', () => {
+    loadCourse();
+    welcome.remove();
+    if (waiting.hidden) course.focus();
+  });
+  intro.showModal();
+  welcome.addEventListener('load', () => {
+    document.getElementById('loading').hidden = true;
+    loadCourse();
+  }, {once:true});
+  welcome.src = 'welcome.html';
+})();
+</script>
+</body></html>
