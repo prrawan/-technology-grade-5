@@ -13,6 +13,13 @@ dialog{width:min(760px,92vw);max-width:none;padding:0;border:1px solid #ded7ca;b
 dialog::backdrop{background:#28142b38;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 header{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;border-bottom:1px solid #ded7ca}
 button{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:#69394e;color:white;font:inherit;font-size:15px;cursor:pointer}
+header{background:#fffdf7;border-bottom:0;box-shadow:0 1px 0 #ded7ca}
+header strong{color:#731c36}
+button{padding:0 16px;border-radius:999px;background:linear-gradient(180deg,#8e2c4b,#731c36);box-shadow:inset 0 1px 0 #ffffff2e,0 2px 0 #511225;transition:transform .2s,box-shadow .2s;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #0000002e}
+button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
+@media (hover:hover){button:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #ffffff33,0 3px 0 #511225,0 8px 14px -8px #731c3699}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:hover,button:active{transform:none}}
 .stage{height:min(70vh,690px);height:min(70dvh,690px);position:relative}
 </style>
 <body>
