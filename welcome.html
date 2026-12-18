@@ -1024,6 +1024,144 @@
       }
     }
 
+    /* ==================== SOUND & REPLAY CONTROLS ==================== */
+    .btn-sound { gap: 8px; }
+    .sound-icon {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .sound-icon .sound-speaker { fill: currentColor; stroke-width: 1.4; }
+    .sound-icon .sound-mute { display: none; }
+    .btn-sound.is-muted .sound-waves { display: none; }
+    .btn-sound.is-muted .sound-mute { display: inline; }
+    .btn-replay-dialogue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-replay-dialogue.hidden { display: none; }
+    .replay-icon {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==================== DIALOGUE & BOX-OPENING EFFECTS ==================== */
+    /* A light, natural motion on the character who is speaking */
+    .char-body {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+    .is-speaking .char-body {
+      animation: speakBob 1.5s ease-in-out infinite;
+    }
+    @keyframes speakBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35%      { transform: translateY(-3px) rotate(-0.6deg); }
+      70%      { transform: translateY(-1px) rotate(0.4deg); }
+    }
+
+    /* Golden aura around the box: gentle on line 3, brighter on line 4 */
+    #box-aura {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.9s ease;
+    }
+    .box-curious #box-aura {
+      opacity: 0.55;
+      animation: auraBreath 2.6s ease-in-out infinite;
+    }
+    .box-ready #box-aura {
+      opacity: 1;
+      transition: opacity 2.4s ease;
+    }
+    .box-opened #box-aura { opacity: 0.85; animation: none; }
+    @keyframes auraBreath {
+      0%, 100% { transform: scale(0.96); }
+      50%      { transform: scale(1.04); }
+    }
+
+    /* Small glints around the lock */
+    #lock-sparkles .glint {
+      fill: #FFF3C4;
+      stroke: #F6C453;
+      stroke-width: 0.6;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .box-curious:not(.box-opened) #lock-sparkles .glint {
+      animation: glintTwinkle 1.8s ease-in-out var(--d) infinite;
+    }
+    @keyframes glintTwinkle {
+      0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+      45%      { opacity: 1; transform: scale(1) rotate(25deg); }
+    }
+
+    /* The lock turns before the lid rises */
+    #box-lock {
+      transform-box: fill-box;
+      transform-origin: 50% 20%;
+    }
+    .lock-turning #box-lock {
+      animation: lockTurn 0.42s ease-in-out;
+    }
+    @keyframes lockTurn {
+      0%   { transform: rotate(0deg); }
+      30%  { transform: rotate(-16deg) translateY(1px); }
+      60%  { transform: rotate(12deg); }
+      100% { transform: rotate(0deg) translateY(2px); }
+    }
+
+    /* Warm golden light rising from inside */
+    #box-beam {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+    .box-lit #box-beam {
+      animation: beamRise 2.6s ease-out forwards;
+    }
+    @keyframes beamRise {
+      0%   { opacity: 0; transform: scaleY(0.25); }
+      30%  { opacity: 0.95; transform: scaleY(1); }
+      100% { opacity: 0.32; transform: scaleY(1); }
+    }
+
+    /* Golden motes that float up and fade */
+    #box-particles circle {
+      fill: #FCD77E;
+      opacity: 0;
+    }
+    .box-burst #box-particles circle {
+      animation: moteFloat 1.7s ease-out var(--d) forwards;
+    }
+    @keyframes moteFloat {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.6); }
+      20%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+    }
+
+    /* "افتح الصندوق" pulses softly twice when Yazan invites the student */
+    .btn-glow-gold.pulse-twice {
+      animation: pulseTwice 0.75s ease-in-out 2, goldGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseTwice {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.07); }
+    }
+
     /* Phones: let the page scroll instead of shrinking the scene too far */
     @media (max-width: 599px) {
       body { height: auto; min-height: 100dvh; }
@@ -1045,6 +1183,28 @@
     </div>
 
     <div class="top-bar-group">
+      <!-- Sound on / off -->
+      <button
+        id="btn-sound"
+        type="button"
+        aria-pressed="false"
+        class="btn-3d-ivory btn-sound"
+        title="كتم الصوت أو تشغيله"
+      >
+        <svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path class="sound-speaker" d="M4 9.2h3.4L12 5.3v13.4l-4.6-3.9H4z" />
+          <g class="sound-waves">
+            <path d="M15.2 9.2a4 4 0 0 1 0 5.6" />
+            <path d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4" />
+          </g>
+          <g class="sound-mute">
+            <path d="M15.5 9.5l5 5" />
+            <path d="M20.5 9.5l-5 5" />
+          </g>
+        </svg>
+        <span id="sound-label">الصوت يعمل</span>
+      </button>
+
       <!-- Reduced Motion Toggle -->
       <button
         id="btn-reduced-motion"
@@ -1248,6 +1408,18 @@
             </feMerge>
           </filter>
 
+          <!-- Golden light rising from the open box -->
+          <linearGradient id="beamGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#FFF3C4" stop-opacity="0.95" />
+            <stop offset="45%" stop-color="#FCD77E" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#F6C453" stop-opacity="0" />
+          </linearGradient>
+          <radialGradient id="auraGrad" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#FFE9A8" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#F6C453" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#F6C453" stop-opacity="0" />
+          </radialGradient>
+
           <!-- Warm light behind the character who is speaking -->
           <radialGradient id="speakerGlow" cx="50%" cy="45%" r="50%">
             <stop offset="0%" stop-color="#FFE7A8" stop-opacity="0.95" />
@@ -1326,16 +1498,20 @@
         <g id="character-yazan" pointer-events="none">
           <ellipse class="speaker-glow" cx="262" cy="355" rx="175" ry="245" fill="url(#speakerGlow)" />
           <ellipse cx="259" cy="573" rx="59" ry="12" fill="#5A3A1A" opacity=".23" />
+          <g class="char-body">
           <svg x="175.01" y="165" width="223.99" height="405" viewBox="222 14 542 980" overflow="hidden" aria-hidden="true">
             <use href="#welcome-sprite" />
           </svg>
+          </g>
         </g>
         <g id="character-lin" pointer-events="none">
           <ellipse class="speaker-glow" cx="975" cy="355" rx="160" ry="245" fill="url(#speakerGlow)" />
           <ellipse cx="956" cy="573" rx="59" ry="12" fill="#5A3A1A" opacity=".23" />
+          <g class="char-body">
           <svg x="905.47" y="165" width="157.06" height="405" viewBox="953 33 375 967" overflow="hidden" aria-hidden="true">
             <use href="#welcome-sprite" />
           </svg>
+          </g>
         </g>
 
         <!-- ==================== 4. WOODEN TABLE ==================== -->
@@ -1369,7 +1545,9 @@
           aria-label="افتح صندوق الرحلة"
           class="cursor-pointer"
         >
+          <ellipse id="box-aura" cx="600" cy="365" rx="165" ry="105" fill="url(#auraGrad)" />
           <ellipse cx="600" cy="422" rx="112" ry="16" fill="#3A1D08" opacity="0.42" />
+          <path id="box-beam" d="M522 338 L455 150 L745 150 L678 338 Z" fill="url(#beamGrad)" pointer-events="none" />
           <ellipse id="box-inner-glow" cx="600" cy="340" rx="92" ry="44" fill="url(#boxGoldGlow)" />
           <rect x="506" y="330" width="188" height="24" rx="4" fill="#44230B" />
           <rect x="504" y="338" width="192" height="82" rx="10" fill="url(#boxWood)" stroke="#532B0D" stroke-width="2.5" />
@@ -1384,8 +1562,36 @@
           <g id="box-lid">
             <path d="M498 338 L512 308 L688 308 L702 338 Z" fill="url(#boxLidGrad)" stroke="#532B0D" stroke-width="2.5" />
             <rect x="498" y="332" width="204" height="14" rx="4" fill="#8C5322" stroke="#532B0D" stroke-width="2" />
-            <rect x="588" y="330" width="24" height="20" rx="4" fill="url(#brassGrad)" stroke="#7A510A" stroke-width="1.5" />
-            <circle cx="600" cy="340" r="3.5" fill="#4A2E07" />
+            <g id="box-lock">
+              <rect x="588" y="330" width="24" height="20" rx="4" fill="url(#brassGrad)" stroke="#7A510A" stroke-width="1.5" />
+              <circle cx="600" cy="340" r="3.5" fill="#4A2E07" />
+            </g>
+          </g>
+
+          <!-- Little glints around the lock (curiosity) -->
+          <g id="lock-sparkles" pointer-events="none">
+            <path class="glint" style="--d:0s" d="M574 318 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2z" />
+            <path class="glint" style="--d:.45s" d="M628 312 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8z" />
+            <path class="glint" style="--d:.9s" d="M624 352 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" />
+            <path class="glint" style="--d:1.3s" d="M578 350 l1.4 3.8 3.8 1.4 -3.8 1.4 -1.4 3.8 -1.4 -3.8 -3.8 -1.4 3.8 -1.4z" />
+          </g>
+
+          <!-- Golden motes released when the lid opens -->
+          <g id="box-particles" pointer-events="none">
+            <circle style="--dx:-70px;--dy:-120px;--d:0s" cx="600" cy="335" r="4" />
+            <circle style="--dx:-38px;--dy:-160px;--d:.08s" cx="600" cy="335" r="3" />
+            <circle style="--dx:-5px;--dy:-175px;--d:.02s" cx="600" cy="335" r="4.5" />
+            <circle style="--dx:30px;--dy:-150px;--d:.12s" cx="600" cy="335" r="3" />
+            <circle style="--dx:72px;--dy:-115px;--d:.05s" cx="600" cy="335" r="4" />
+            <circle style="--dx:-95px;--dy:-70px;--d:.18s" cx="600" cy="335" r="2.6" />
+            <circle style="--dx:95px;--dy:-75px;--d:.2s" cx="600" cy="335" r="2.6" />
+            <circle style="--dx:-20px;--dy:-120px;--d:.28s" cx="600" cy="335" r="2.4" />
+            <circle style="--dx:52px;--dy:-185px;--d:.24s" cx="600" cy="335" r="2.2" />
+            <circle style="--dx:-58px;--dy:-190px;--d:.32s" cx="600" cy="335" r="2.2" />
+            <circle style="--dx:14px;--dy:-95px;--d:.36s" cx="600" cy="335" r="3.4" />
+            <circle style="--dx:-110px;--dy:-130px;--d:.4s" cx="600" cy="335" r="2" />
+            <circle style="--dx:112px;--dy:-135px;--d:.42s" cx="600" cy="335" r="2" />
+            <circle style="--dx:0px;--dy:-210px;--d:.46s" cx="600" cy="335" r="2.6" />
           </g>
 
           <circle id="box-ripple" cx="600" cy="375" r="55" fill="none" stroke="#F6C453" stroke-width="5" opacity="0" style="transform-origin: 600px 375px;" />
@@ -1495,6 +1701,12 @@
         <span>افتح الصندوق</span>
       </button>
 
+      <!-- Listen to the dialogue again -->
+      <button id="btn-replay-dialogue" type="button" class="btn-skip btn-replay-dialogue hidden">
+        <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" /><path d="M4 3.8v4.6h4.6" /></svg>
+        <span>أعد الاستماع</span>
+      </button>
+
       <!-- Skip the dialogue and open the box straight away -->
       <button id="btn-skip-dialogue" type="button" class="btn-skip">
         تخطَّ الحوار وافتح الصندوق
@@ -1566,40 +1778,175 @@
       };
 
       /* ==================== DIALOGUE SCRIPT ====================
-         One entry per line. To add a voice later, set `audio` to the file path
-         (e.g. 'audio/welcome/lin-welcome.mp3'); nothing else needs to change.
+         One entry per line. `audio` is relative to assets/audio/ and `duration`
+         (seconds) sets the reading pace when the sound is off or a file fails.
          speaker: 'lin' | 'yazan' */
       const DIALOGUE = [
-        { id: 'lin-welcome',      speaker: 'lin',   text: 'أهلًا بك في رحلة التكنولوجيا! أنا لِين، وسعيدةٌ بأنك معنا!', audio: null },
-        { id: 'yazan-welcome',    speaker: 'yazan', text: 'وأنا يَزَن! سنكتشف معًا كيف غيّرت التكنولوجيا حياتنا!',    audio: null },
-        { id: 'lin-box-question', speaker: 'lin',   text: 'ولكن، ماذا يُخبّئ لنا هذا الصندوق؟',                      audio: null },
-        { id: 'yazan-open-box',   speaker: 'yazan', text: 'هَيّا! اضغط على الصندوق، ولنكتشف أسراره معًا!',            audio: null }
+        { id: 'lin-welcome',      speaker: 'lin',   text: 'أهلًا بك في رحلة التكنولوجيا! أنا لِين، وسعيدةٌ بأنك معنا!', audio: 'welcome/lin-welcome.mp3',      duration: 5.25 },
+        { id: 'yazan-welcome',    speaker: 'yazan', text: 'وأنا يَزَن! سنكتشف معًا كيف غيّرت التكنولوجيا حياتنا!',    audio: 'welcome/yazan-welcome.mp3',    duration: 4.52 },
+        { id: 'lin-box-question', speaker: 'lin',   text: 'ولكن، ماذا يُخبّئ لنا هذا الصندوق؟',                      audio: 'welcome/lin-box-question.mp3', duration: 3.55 },
+        { id: 'yazan-open-box',   speaker: 'yazan', text: 'هَيّا! اضغط على الصندوق، ولنكتشف أسراره معًا!',            audio: 'welcome/yazan-open-box.mp3',   duration: 3.32 }
       ];
-      // Shown after the box opens and the three items have appeared
+      // Shown after the box opens and the three items have settled on the table.
+      // audio stays null until lin-discover-items.mp3 is approved and added.
       const AFTER_OPEN_LINE =
-        { id: 'lin-items-question', speaker: 'lin', text: 'يا للروعة! ثلاث قطع، ولكلّ قطعة حكاية! أيّها ستكتشف أولًا؟', audio: null };
+        { id: 'lin-discover-items', speaker: 'lin', text: 'يا للروعة! ثلاث قطع، ولكلّ قطعة حكاية! أيّها ستكتشف أولًا؟', audio: null, duration: 5 };
 
+      // Sound effects (assets/audio/sfx/). A null entry is simply silent.
+      const SFX = {
+        lock: null,         // lock opening
+        lid: null,          // wooden lid rising
+        sparkle: null,      // soft magic sparkle (not musical)
+        whoosh: null,       // light air as each item appears
+        cart: null,         // wooden wheel rolling
+        transmitter: null,  // short electronic signal
+        sapling: null,      // olive leaves rustling
+        journey: null       // soft airy transition into the journey
+      };
+
+      const AUDIO_BASE = 'assets/audio/';
       const SPEAKER_NAMES = { lin: 'لين', yazan: 'يزن' };
       const BUBBLE_IN_MS = 300;   // fade + scale in
       const BUBBLE_OUT_MS = 200;  // previous bubble leaves before the next appears
+      const VOICE_LEAD_MS = 120;  // the bubble starts appearing just before its voice
+      const SFX_POOL_SIZE = 4;
 
-      // Voice hook: plays a line's audio file when one is set; silent otherwise.
-      const voice = {
-        current: null,
-        play(line) {
-          this.stop();
-          if (!line || !line.audio) return;
-          const a = new Audio(line.audio);
-          this.current = a;
-          a.play().catch(() => {});
-        },
-        stop() {
-          if (this.current) {
-            this.current.pause();
-            this.current = null;
+      /* ==================== SOUND ENGINE ====================
+         Plain <audio> elements (no fetch, no Web Audio) so it works in the
+         sandboxed iframe and on iPad Safari. Elements are reused and unlocked
+         by the first tap; each playback only swaps `src`. Loudness is baked
+         into the files (voices about -16 LUFS, effects about -26 LUFS) because
+         iOS ignores element.volume. */
+      const sound = {
+        muted: false,
+        unlocked: false,
+        voiceEl: null,
+        voiceToken: 0,
+        voiceWatchdog: null,
+        pool: [],
+        warm: [],
+
+        init() {
+          this.voiceEl = this.makeEl();
+          for (let i = 0; i < SFX_POOL_SIZE; i++) {
+            const el = this.makeEl();
+            this.pool.push({ el, key: null, lastStart: 0 });
           }
+        },
+
+        makeEl() {
+          const el = new Audio();
+          el.preload = 'auto';
+          el.setAttribute('playsinline', '');
+          return el;
+        },
+
+        // Called inside the first user gesture: lets iOS play these elements later.
+        unlock() {
+          if (this.unlocked) return;
+          this.unlocked = true;
+          const src = AUDIO_BASE + DIALOGUE[0].audio;
+          [this.voiceEl].concat(this.pool.map((s) => s.el)).forEach((el) => {
+            if (el.getAttribute('src')) return;
+            el.muted = true;
+            el.src = src;
+            const p = el.play();
+            // A real playback started meanwhile un-mutes the element: leave it alone then
+            const done = () => {
+              if (!el.muted) return;
+              el.pause();
+              el.muted = false;
+              el.removeAttribute('src');
+              el.load();
+            };
+            if (p && p.then) p.then(done, done); else done();
+          });
+        },
+
+        // Warm the browser cache after the scene is on screen (never blocks it).
+        preload() {
+          const files = DIALOGUE.map((l) => l.audio)
+            .concat([AFTER_OPEN_LINE.audio])
+            .concat(Object.keys(SFX).map((k) => SFX[k]))
+            .filter(Boolean);
+          files.forEach((f) => {
+            const el = new Audio();
+            el.preload = 'auto';
+            el.src = AUDIO_BASE + f;
+            this.warm.push(el);
+          });
+        },
+
+        /* Plays one voice line. Returns false (and plays nothing) when the sound
+           is off or the line has no file; the caller then uses a reading timer.
+           onEnd(true) after the file ends, onEnd(false) if it fails. */
+        playVoice(line, onEnd) {
+          this.stopVoice();
+          if (this.muted || !line || !line.audio) return false;
+          const token = this.voiceToken;
+          const el = this.voiceEl;
+          let finished = false;
+          const finish = (ok) => {
+            if (finished || token !== this.voiceToken) return;
+            finished = true;
+            clearTimeout(this.voiceWatchdog);
+            el.onended = null;
+            el.onerror = null;
+            if (onEnd) onEnd(ok);
+          };
+          el.onended = () => finish(true);
+          el.onerror = () => finish(false);
+          el.muted = false;
+          el.src = AUDIO_BASE + line.audio;
+          const p = el.play();
+          if (p && p.catch) p.catch(() => finish(false));
+          // If the file stalls, move on after its length plus a margin.
+          this.voiceWatchdog = setTimeout(() => finish(true), (line.duration || 5) * 1000 + 3000);
+          return true;
+        },
+
+        stopVoice() {
+          this.voiceToken += 1;
+          clearTimeout(this.voiceWatchdog);
+          const el = this.voiceEl;
+          el.onended = null;
+          el.onerror = null;
+          if (!el.paused) el.pause();
+        },
+
+        playSfx(key) {
+          const file = SFX[key];
+          if (this.muted || !file) return;
+          const now = Date.now();
+          // The same effect restarts instead of stacking (rapid clicks).
+          let slot = this.pool.find((s) => s.key === key && !s.el.paused);
+          if (slot && now - slot.lastStart < 250) return;
+          if (!slot) slot = this.pool.find((s) => s.el.paused) ||
+            this.pool.reduce((a, b) => (a.lastStart <= b.lastStart ? a : b));
+          const el = slot.el;
+          el.pause();
+          slot.key = key;
+          slot.lastStart = now;
+          el.muted = false;
+          if (el.getAttribute('src') !== AUDIO_BASE + file) el.src = AUDIO_BASE + file;
+          try { el.currentTime = 0; } catch (e) { /* not seekable yet */ }
+          const p = el.play();
+          if (p && p.catch) p.catch(() => {});
+        },
+
+        stopSfx() {
+          this.pool.forEach((slot) => {
+            if (!slot.el.paused) slot.el.pause();
+            slot.key = null;
+          });
+        },
+
+        stopAll() {
+          this.stopVoice();
+          this.stopSfx();
         }
       };
+      sound.init();
 
       // State (Box ALWAYS starts closed)
       let isBoxOpen = false;
@@ -1608,22 +1955,27 @@
       let userReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // STRICTLY SEPARATED TIMERS:
-      // revealTimers: only for sequential emergence of the 3 items when opening the box
+      // revealTimers: the box-opening sequence (lock, lid, light, the 3 items, Lin's line)
       // itemAnimTimers: only for individual item animations (cleared when switching/replaying items)
       let revealTimers = [];
       let itemAnimTimers = [];
       let toastTimer = null;
       let lineIndex = -1;          // -1: not started; 0..3: current line; DIALOGUE.length: finished
       let dialogueTimers = [];
+      let dialogueRun = 0;         // bumps on every line change so stale callbacks do nothing
+      let leavingHome = false;
 
       // DOM References
       const bodyEl = document.body;
       const btnReducedMotion = document.getElementById('btn-reduced-motion');
       const rmDot = document.getElementById('rm-dot');
+      const btnSound = document.getElementById('btn-sound');
+      const soundLabel = document.getElementById('sound-label');
       const btnHeaderHome = document.getElementById('btn-header-home');
       const btnOpenBox = document.getElementById('btn-open-box');
       const btnStartJourney = document.getElementById('btn-start-journey');
       const btnReplayItem = document.getElementById('btn-replay-item');
+      const btnReplayDialogue = document.getElementById('btn-replay-dialogue');
       const instructionPill = document.getElementById('instruction-pill');
 
       const journeyBox = document.getElementById('journey-box');
@@ -1637,6 +1989,7 @@
       const storyComment = document.getElementById('story-comment');
       const storyQuestion = document.getElementById('story-question');
       const toastBox = document.getElementById('toast-box');
+      const STORY_EMPTY_TEXT = storyEmpty.textContent;
 
       const btnStartAdventure = document.getElementById('btn-start-adventure');
       const btnDialogNext = document.getElementById('btn-dialog-next');
@@ -1650,10 +2003,17 @@
         lin: document.getElementById('character-lin'),
         yazan: document.getElementById('character-yazan')
       };
+      const ITEM_ORDER = ['item-cart', 'item-transmitter', 'item-sapling'];
+      const BOX_FX = ['box-curious', 'box-ready', 'lock-turning', 'box-lit', 'box-burst', 'box-opened'];
 
       function clearDialogueTimers() {
         dialogueTimers.forEach(clearTimeout);
         dialogueTimers = [];
+      }
+
+      function clearRevealTimers() {
+        revealTimers.forEach(clearTimeout);
+        revealTimers = [];
       }
 
       function setSpeaker(speaker) {
@@ -1662,20 +2022,26 @@
         });
       }
 
+      function anyBubbleVisible() {
+        return Object.keys(bubbles).some((k) => bubbles[k].classList.contains('is-visible'));
+      }
+
       function hideBubbles() {
         Object.keys(bubbles).forEach((k) => {
           bubbles[k].classList.remove('is-visible');
           bubbles[k].setAttribute('aria-hidden', 'true');
         });
         setSpeaker(null);
-        voice.stop();
       }
 
-      // Show exactly one bubble: the current one leaves first, then the next one appears.
-      function showLine(line) {
-        clearDialogueTimers();
-        const anyVisible = Object.keys(bubbles).some((k) => bubbles[k].classList.contains('is-visible'));
-        hideBubbles();
+      // Reading time when a line is not voiced (sound off, or the file failed)
+      function readingMs(line) {
+        return Math.max((line.duration || 0) * 1000 + 900, 1400 + 65 * line.text.length);
+      }
+
+      /* Shows exactly one bubble: the current one leaves first, then the next one
+         appears. onShown runs as the new bubble starts to appear. */
+      function showBubble(line, onShown, immediate) {
         const reveal = () => {
           const bubble = bubbles[line.speaker];
           bubble.querySelector('.bubble-text').textContent = line.text;
@@ -1684,38 +2050,90 @@
           bubble.classList.add('is-visible');
           setSpeaker(line.speaker);
           dialogueLive.textContent = SPEAKER_NAMES[line.speaker] + ': ' + line.text;
-          voice.play(line);
+          if (onShown) onShown();
         };
-        if (anyVisible && !userReducedMotion) {
+        const wasVisible = anyBubbleVisible();
+        hideBubbles();
+        if (wasVisible && !userReducedMotion && !immediate) {
           dialogueTimers.push(setTimeout(reveal, BUBBLE_OUT_MS));
         } else {
           reveal();
         }
       }
 
-      function startDialogue() {
-        if (isBoxOpen) return;
-        btnStartAdventure.classList.add('hidden');
-        btnDialogNext.classList.remove('hidden');
-        lineIndex = 0;
-        showLine(DIALOGUE[0]);
-        btnDialogNext.focus();
+      /* Voices a line that is on screen. Calls onDone once it has been heard
+         (audio ended) or read (reading timer when the sound is off or fails). */
+      function voiceLine(line, run, onDone, fromGesture) {
+        const done = () => { if (run === dialogueRun) onDone(); };
+        const readFallback = () => {
+          if (run !== dialogueRun) return;
+          dialogueTimers.push(setTimeout(done, readingMs(line)));
+        };
+        const start = () => {
+          if (run !== dialogueRun) return;
+          const started = sound.playVoice(line, (ok) => (ok ? done() : readFallback()));
+          if (!started) readFallback();
+        };
+        // Inside a tap the first line starts at once (iOS needs the play() call in the gesture)
+        if (fromGesture || userReducedMotion) start();
+        else dialogueTimers.push(setTimeout(start, VOICE_LEAD_MS));
       }
 
-      function nextLine() {
-        if (isBoxOpen || lineIndex < 0) return;
-        lineIndex += 1;
-        if (lineIndex < DIALOGUE.length) {
-          showLine(DIALOGUE[lineIndex]);
+      // Visual cue for each line of the dialogue
+      function applyLineEffect(index) {
+        if (index >= 2) journeyBox.classList.add('box-curious');
+        if (index >= 3) {
+          journeyBox.classList.add('box-ready');
+          btnOpenBox.classList.remove('hidden');
+          restartClass(btnOpenBox, 'pulse-twice');
         }
-        if (lineIndex >= DIALOGUE.length - 1) {
-          // Fourth line is on screen: offer "افتح الصندوق" (the box never opens by itself)
-          lineIndex = Math.min(lineIndex, DIALOGUE.length - 1);
+      }
+
+      function playLine(index, fromGesture) {
+        if (isBoxOpen || index < 0 || index >= DIALOGUE.length) return;
+        dialogueRun += 1;
+        const run = dialogueRun;
+        clearDialogueTimers();
+        sound.stopVoice();
+        lineIndex = index;
+        const line = DIALOGUE[index];
+        const isLast = index === DIALOGUE.length - 1;
+
+        if (isLast) {
+          // Fourth line: offer "افتح الصندوق" (the box never opens by itself)
           btnDialogNext.classList.add('hidden');
           btnSkipDialogue.classList.add('hidden');
-          btnOpenBox.classList.remove('hidden');
-          btnOpenBox.focus();
         }
+
+        showBubble(line, () => {
+          applyLineEffect(index);
+          if (isLast && !fromGesture) btnOpenBox.focus({ preventScroll: true });
+          voiceLine(line, run, () => {
+            if (isLast) {
+              // Yazan's invitation stays on screen; only his light settles.
+              setSpeaker(null);
+              lineIndex = DIALOGUE.length;
+              return;
+            }
+            playLine(index + 1, false);
+          }, fromGesture);
+        }, fromGesture);
+      }
+
+      function startDialogue() {
+        if (isBoxOpen || lineIndex >= 0) return;
+        sound.unlock();
+        btnStartAdventure.classList.add('hidden');
+        btnDialogNext.classList.remove('hidden');
+        btnReplayDialogue.classList.remove('hidden');
+        playLine(0, true);
+        btnDialogNext.focus({ preventScroll: true });
+      }
+
+      // Manual fallback: move on without waiting for the voice
+      function nextLine() {
+        if (isBoxOpen || lineIndex < 0 || lineIndex >= DIALOGUE.length - 1) return;
+        playLine(lineIndex + 1, false);
       }
 
       function scheduleItemAnim(fn, delay) {
@@ -1742,53 +2160,88 @@
         rmDot.className = userReducedMotion ? 'dot dot-on' : 'dot dot-off';
       }
 
+      function applySoundUI() {
+        btnSound.classList.toggle('is-muted', sound.muted);
+        btnSound.setAttribute('aria-pressed', String(sound.muted));
+        soundLabel.textContent = sound.muted ? 'الصوت مكتوم' : 'الصوت يعمل';
+      }
+
       window.addEventListener('DOMContentLoaded', () => {
         applyReducedMotionUI();
+        applySoundUI();
+      });
+      // Cache the audio once the scene is showing, without delaying it
+      window.addEventListener('load', () => {
+        setTimeout(() => sound.preload(), 300);
       });
 
-      // Open the Journey Box
+      function revealAt(fn, delay) {
+        if (delay <= 0) fn();
+        else revealTimers.push(setTimeout(fn, delay));
+      }
+
+      // Open the Journey Box: lock → lid → light & sparkles → items one by one → Lin
       function openBox() {
         if (isBoxOpen) return;
         isBoxOpen = true;
+        sound.unlock();
 
-        if (!userReducedMotion) {
-          restartClass(boxRipple, 'ripple-active');
-        }
-
-        journeyBox.classList.add('box-opened');
-        journeyBox.setAttribute('aria-expanded', 'true');
-
-        // End the dialogue wherever it was
+        // End the dialogue wherever it was, at once
+        dialogueRun += 1;
         clearDialogueTimers();
+        sound.stopVoice();
         hideBubbles();
         lineIndex = DIALOGUE.length;
-        [btnStartAdventure, btnDialogNext, btnSkipDialogue].forEach((b) => b.classList.add('hidden'));
+        [btnStartAdventure, btnDialogNext, btnSkipDialogue, btnOpenBox].forEach((b) => b.classList.add('hidden'));
+        btnOpenBox.classList.remove('pulse-twice');
+        btnReplayDialogue.classList.remove('hidden');
 
-        btnOpenBox.classList.add('hidden');
+        journeyBox.setAttribute('aria-expanded', 'true');
         instructionPill.classList.remove('hidden');
         storyEmpty.textContent = 'المس أي قطعة على الطاولة لتكتشف حكايتها!';
 
-        // Reveal the 3 items sequentially from RIGHT to LEFT: cart -> transmitter -> sapling
-        // Uses revealTimers (never cancelled by selecting an item!)
-        const order = ['item-cart', 'item-transmitter', 'item-sapling'];
-        order.forEach((id, index) => {
+        const rm = userReducedMotion;
+        const T = rm
+          ? { lid: 0, light: 0, items: [0, 0, 0], discover: 300 }
+          : { lid: 380, light: 700, items: [1050, 1350, 1650], discover: 2450 };
+
+        // 1) The lock turns
+        if (!rm) restartClass(boxRipple, 'ripple-active');
+        journeyBox.classList.add('box-curious', 'box-ready');
+        restartClass(journeyBox, 'lock-turning');
+        sound.playSfx('lock');
+
+        // 2) The wooden lid rises
+        revealAt(() => {
+          journeyBox.classList.add('box-opened');
+          sound.playSfx('lid');
+        }, T.lid);
+
+        // 3–5) Warm light from inside, golden motes, a soft sparkle
+        revealAt(() => {
+          journeyBox.classList.add('box-lit', 'box-burst');
+          sound.playSfx('sparkle');
+        }, T.light);
+
+        // 6) The items come out one after another (right to left) and settle
+        ITEM_ORDER.forEach((id, index) => {
           const itemEl = document.getElementById(id);
-          if (userReducedMotion) {
+          revealAt(() => {
             itemEl.classList.add('revealed');
-            itemEl.style.opacity = '1';
-          } else {
-            const rid = setTimeout(() => {
-              itemEl.classList.add('revealed');
-            }, 320 + index * 260);
-            revealTimers.push(rid);
-          }
+            if (rm) itemEl.style.opacity = '1';
+            if (!rm || index === 0) sound.playSfx('whoosh');
+          }, T.items[index]);
         });
 
         // Once the three items are on the table, Lin asks which one to explore first
-        const itemsReadyMs = userReducedMotion ? 0 : 320 + 2 * 260 + 650;
-        dialogueTimers.push(setTimeout(() => {
-          if (!hasExploredAny) showLine(AFTER_OPEN_LINE);
-        }, itemsReadyMs));
+        revealAt(() => {
+          if (hasExploredAny) return;
+          dialogueRun += 1;
+          const run = dialogueRun;
+          showBubble(AFTER_OPEN_LINE, () => {
+            voiceLine(AFTER_OPEN_LINE, run, () => setSpeaker(null), true);
+          }, true);
+        }, T.discover);
       }
 
       // Reset ONLY item-specific animations (never touches revealTimers)
@@ -1806,7 +2259,9 @@
 
         resetItemAnimations();
         activeItemKey = key;
+        dialogueRun += 1;
         clearDialogueTimers();
+        sound.stopVoice();
         hideBubbles();
 
         // Highlight the selected item while keeping the other items visible.
@@ -1831,12 +2286,14 @@
           btnStartJourney.classList.remove('hidden');
         }
 
-        // Trigger item-specific animation
+        // Trigger item-specific animation, with its sound
         if (key === 'cart') {
+          sound.playSfx('cart');
           if (!userReducedMotion) {
             restartClass(svgRoot, 'cart-rolling');
           }
         } else if (key === 'transmitter') {
+          sound.playSfx('transmitter');
           if (userReducedMotion) {
             svgRoot.classList.add('tx-sending');
             linReceiver.classList.add('rx-lit');
@@ -1849,6 +2306,7 @@
         } else if (key === 'sapling') {
           if (userReducedMotion) {
             svgRoot.classList.add('sapling-wet', 'sapling-sprouted');
+            sound.playSfx('sapling');
           } else {
             restartClass(svgRoot, 'sapling-watering');
             scheduleItemAnim(() => {
@@ -1856,17 +2314,67 @@
             }, 580);
             scheduleItemAnim(() => {
               svgRoot.classList.add('sapling-sprouted');
+              sound.playSfx('sapling');
             }, 820);
           }
         }
       }
 
-      // Transition Between Welcome Scene & Home Screen
-      function showHomeScreen() {
-        resetItemAnimations();
+      // Replay: stop every sound and play the scene again from the first line
+      function replayScene() {
+        if (leavingHome) return;
+        sound.unlock();
+        dialogueRun += 1;
         clearDialogueTimers();
-        voice.stop();
-        window.parent.postMessage('technology-grade5:enter-home', '*');
+        clearRevealTimers();
+        resetItemAnimations();
+        sound.stopAll();
+        hideBubbles();
+
+        isBoxOpen = false;
+        hasExploredAny = false;
+        activeItemKey = null;
+        BOX_FX.forEach((c) => journeyBox.classList.remove(c));
+        boxRipple.classList.remove('ripple-active');
+        journeyBox.setAttribute('aria-expanded', 'false');
+        ITEM_ORDER.forEach((id) => {
+          const el = document.getElementById(id);
+          el.classList.remove('revealed', 'selected-item');
+          el.style.opacity = '';
+        });
+        storyContent.classList.add('hidden');
+        storyEmpty.classList.remove('hidden');
+        storyEmpty.textContent = STORY_EMPTY_TEXT;
+        [instructionPill, btnStartJourney, btnOpenBox].forEach((b) => b.classList.add('hidden'));
+        btnOpenBox.classList.remove('pulse-twice');
+        btnSkipDialogue.classList.remove('hidden');
+        btnStartAdventure.classList.add('hidden');
+        btnDialogNext.classList.remove('hidden');
+        btnReplayDialogue.classList.remove('hidden');
+
+        lineIndex = -1;
+        playLine(0, true);
+      }
+
+      // Transition Between Welcome Scene & Home Screen
+      function showHomeScreen(withTransition) {
+        if (leavingHome) return;
+        leavingHome = true;
+        resetItemAnimations();
+        dialogueRun += 1;
+        clearDialogueTimers();
+        clearRevealTimers();
+        sound.stopAll();
+        const leave = () => {
+          sound.stopAll();
+          window.parent.postMessage('technology-grade5:enter-home', '*');
+        };
+        if (withTransition === true && SFX.journey && !sound.muted) {
+          sound.playSfx('journey');
+          setTimeout(leave, userReducedMotion ? 150 : 450);
+        } else {
+          leave();
+        }
       }
 
       // Toast Helper
@@ -1890,11 +2398,42 @@
         });
       }
 
+      // Sound on/off. With the sound off the dialogue keeps going at reading pace.
+      function toggleSound() {
+        sound.muted = !sound.muted;
+        sound.unlock();
+        applySoundUI();
+        if (sound.muted) {
+          sound.stopAll();
+          // A line that was being voiced now waits for its reading time instead
+          if (!isBoxOpen && lineIndex >= 0 && lineIndex < DIALOGUE.length) {
+            const index = lineIndex;
+            const line = DIALOGUE[index];
+            dialogueRun += 1;
+            const run = dialogueRun;
+            clearDialogueTimers();
+            dialogueTimers.push(setTimeout(() => {
+              if (run !== dialogueRun) return;
+              if (index < DIALOGUE.length - 1) playLine(index + 1, false);
+              else { setSpeaker(null); lineIndex = DIALOGUE.length; }
+            }, readingMs(line) * 0.6));
+          }
+        }
+        showToast(sound.muted ? 'تم كتم الصوت، وسيستمرّ الحوار مكتوبًا.' : 'تم تشغيل الصوت.');
+      }
+
       // Event Bindings
+      // The first touch anywhere unlocks audio for iPad / iPhone
+      ['pointerdown', 'keydown', 'touchend'].forEach((type) => {
+        document.addEventListener(type, () => sound.unlock(), { capture: true, once: true, passive: true });
+      });
+
       btnStartAdventure.addEventListener('click', startDialogue);
       btnDialogNext.addEventListener('click', nextLine);
       btnSkipDialogue.addEventListener('click', openBox);
       btnOpenBox.addEventListener('click', openBox);
+      btnReplayDialogue.addEventListener('click', replayScene);
+      btnSound.addEventListener('click', toggleSound);
       bindInteractive(journeyBox, openBox);
 
       bindInteractive(document.getElementById('item-cart'), () => selectItem('cart'));
@@ -1905,14 +2444,25 @@
         if (activeItemKey) selectItem(activeItemKey);
       });
 
-      btnStartJourney.addEventListener('click', showHomeScreen);
-      btnHeaderHome.addEventListener('click', showHomeScreen);
+      btnStartJourney.addEventListener('click', () => showHomeScreen(true));
+      btnHeaderHome.addEventListener('click', () => showHomeScreen(false));
 
       btnReducedMotion.addEventListener('click', () => {
         userReducedMotion = !userReducedMotion;
         applyReducedMotionUI();
         showToast(userReducedMotion ? 'تم تفعيل وضع تقليل الحركة.' : 'تم إيقاف وضع تقليل الحركة.');
       });
+
+      // No sound keeps playing when the page is hidden or left
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          dialogueRun += 1;
+          clearDialogueTimers();
+          sound.stopAll();
+          if (!isBoxOpen && lineIndex >= 0) setSpeaker(null);
+        }
+      });
+      window.addEventListener('pagehide', () => sound.stopAll());
 
     })();
   </script>
