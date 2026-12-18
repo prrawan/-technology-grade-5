@@ -1796,10 +1796,10 @@
 
       // Sound effects (assets/audio/sfx/). A null entry is simply silent.
       const SFX = {
-        lock: null,         // lock opening
-        lid: null,          // wooden lid rising
-        sparkle: null,      // soft magic sparkle (not musical)
-        whoosh: null,       // light air as each item appears
+        lock: 'sfx/box-unlock.mp3',         // lock opening
+        lid: 'sfx/box-open.mp3',          // wooden lid rising
+        sparkle: 'sfx/magic-sparkle.mp3',      // soft magic sparkle (not musical)
+        whoosh: 'sfx/item-whoosh.mp3',       // light air as each item appears
         cart: null,         // wooden wheel rolling
         transmitter: null,  // short electronic signal
         sapling: null,      // olive leaves rustling
@@ -2205,7 +2205,7 @@
 
         const rm = userReducedMotion;
         const T = rm
-          ? { lid: 0, light: 0, items: [0, 0, 0], discover: 300 }
+          ? { lid: 380, light: 700, items: [1050, 1050, 1050], discover: 2450 }
           : { lid: 380, light: 700, items: [1050, 1350, 1650], discover: 2450 };
 
         // 1) The lock turns
