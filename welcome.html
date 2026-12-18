@@ -1735,13 +1735,13 @@
         <div class="story-meta">
           <span id="story-unit-badge" class="unit-badge"></span>
           <button id="btn-replay-item" type="button" class="btn-replay">
-            أعد الحركة ↻
+            أعد العرض ↻
           </button>
         </div>
 
         <p id="story-comment" class="story-comment"></p>
 
-        <div class="story-question-box">
+        <div id="item-question-panel" class="story-question-box" aria-live="polite">
           <p id="story-question" class="story-question"></p>
         </div>
       </div>
@@ -1759,20 +1759,23 @@
       const ITEMS_DATA = {
         cart: {
           elId: 'item-cart',
-          comment: 'يزن: «العجلة بتسهّل نقل الحمولة»',
-          question: 'كيف كانوا ينقلوا أغراضهم زمان؟',
+          speaker: 'yazan', audio: 'welcome/yazan-wheel.mp3', duration: 6.61, questionAt: 3.03,
+          comment: 'يزن: «العجلة تُسهّل نقل الحمولات!»',
+          question: 'تُرى، كيف كان الناس ينقلون أغراضهم قديمًا؟',
           unit: 'الوحدة الأولى: نفكّر بالتكنولوجيا'
         },
         transmitter: {
           elId: 'item-transmitter',
-          comment: '«الإشارة بتنقل الرسالة من المُرسِل إلى المُستقبِل»',
-          question: 'كيف بتوصل رسالة لحدا بعيد؟',
+          speaker: 'lin', audio: 'welcome/lin-transmitter.mp3', duration: 8.75, questionAt: 4.95,
+          comment: 'لين: «تنقل الإشارات الرسائل من المُرسِل إلى المُستقبِل.»',
+          question: 'فكيف تصل رسالتك إلى شخصٍ بعيد؟',
           unit: 'الوحدة الثانية: الاتصالات وتكنولوجيا المعلومات'
         },
         sapling: {
           elId: 'item-sapling',
-          comment: '«الريّ بيوصّل الميّ للتربة»',
-          question: 'كيف بتساعدنا التكنولوجيا نعتني بالنبات؟',
+          speaker: 'yazan', audio: 'welcome/yazan-sapling.mp3', duration: 5.8, questionAt: 2.68,
+          comment: 'يزن: «يُوصِل الرّيّ الماء إلى جذور النباتات.»',
+          question: 'فكيف تساعدنا التكنولوجيا على العناية بها؟',
           unit: 'الوحدة الثالثة: الزراعة علم وفن وتكنولوجيا'
         }
       };
@@ -1905,6 +1908,7 @@
         },
 
         stopVoice() {
+          if (finishItemVoice) finishItemVoice();
           this.voiceToken += 1;
           clearTimeout(this.voiceWatchdog);
           const el = this.voiceEl;
@@ -2251,6 +2255,35 @@
       }
 
       // Select / Replay an Item
+      const questionPanel = document.getElementById('item-question-panel');
+      let finishItemVoice = null;
+
+      function narrateItem(data) {
+        sound.unlock();
+        const el = sound.voiceEl;
+        const showQuestion = () => {
+          questionPanel.style.visibility = 'visible';
+          storyQuestion.textContent = data.question;
+          el.ontimeupdate = null;
+        };
+        const finish = () => {
+          showQuestion();
+          setSpeaker(null);
+          finishItemVoice = null;
+        };
+        if (!sound.playVoice(data, finish)) {
+          finish();
+          return;
+        }
+        finishItemVoice = finish;
+        setSpeaker(data.speaker);
+        questionPanel.style.visibility = 'hidden';
+        storyQuestion.textContent = '';
+        el.ontimeupdate = () => {
+          if (el.currentTime >= data.questionAt) showQuestion();
+        };
+      }
+
       function selectItem(key) {
         if (!isBoxOpen) return;
         const data = ITEMS_DATA[key];
@@ -2274,7 +2307,7 @@
         storyContent.classList.remove('hidden');
         storyUnitBadge.textContent = data.unit;
         storyComment.textContent = data.comment;
-        storyQuestion.textContent = data.question;
+        narrateItem(data);
         if (!userReducedMotion) {
           restartClass(storyContent, 'info-text-reveal');
         }
