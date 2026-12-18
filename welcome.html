@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>افتح صندوق الرحلة — رحلة التكنولوجيا</title>
+  <title>صندوق الرحلة — رحلة التكنولوجيا</title>
 
   <style>
     :root {
@@ -20,6 +20,11 @@
       --brown-muted: #7A543E;
       --text-main: #2E1D16;
       --border-sand: #DFC7A0;
+      /* Dialogue bubbles */
+      --dlg-burgundy: #861735;
+      --dlg-olive: #657426;
+      --dlg-cream: #FFF9EB;
+      --dlg-text: #39242D;
     }
 
     *, *::before, *::after {
@@ -306,59 +311,160 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Lin Speech Bubble — Positioned top-right of stage without covering Lin's face */
-    .speech-bubble {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      z-index: 20;
-      width: min(44%, 380px);
-      border-radius: 18px;
-      padding: 11px 16px;
-      text-align: right;
-      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9EE 100%);
-      border: 2.5px solid #E3C99E;
-      box-shadow:
-        0 8px 22px rgba(84, 52, 22, 0.15),
-        inset 0 2px 0 #FFFFFF;
-      animation: bubblePop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
-    }
-    @keyframes bubblePop {
-      from { opacity: 0; transform: scale(0.88) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    /* ==================== DIALOGUE BUBBLES (لين / يزن) ==================== */
+    .stage-frame {
+      container-type: inline-size;
+      container-name: stage;
     }
 
-    .speech-header {
+    .bubble-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .bubble {
+      --c: var(--dlg-burgundy);
+      --tail-x: 50%;
+      position: absolute;
+      top: 1.1cqw;
+      width: 45cqw;
+      padding: 0.7cqw 2.2cqw 0.85cqw;
+      border: max(2px, 0.24cqw) solid var(--c);
+      border-radius: 2.6cqw;
+      background: var(--dlg-cream);
+      color: var(--dlg-text);
+      text-align: center;
+      box-shadow:
+        0 0.7cqw 1.8cqw rgba(57, 36, 45, 0.16),
+        0 0.15cqw 0.4cqw rgba(57, 36, 45, 0.1);
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.86);
+      transform-origin: var(--tail-x) 120%;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1),
+        visibility 0s linear 0.3s;
+    }
+    .bubble.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1),
+        visibility 0s;
+    }
+    .bubble.is-leaving {
+      transition-timing-function: ease-in, ease-in, linear;
+    }
+
+    /* Lin: top-right, tail toward Lin's head (x ≈ 965 / 1200) */
+    .bubble--lin {
+      right: 1.6cqw;
+      --tail-x: 63%;
+    }
+    /* Yazan: top-left, olive colour, tail toward Yazan's head (x ≈ 252 / 1200) */
+    .bubble--yazan {
+      left: 1.6cqw;
+      --c: var(--dlg-olive);
+      --tail-x: 43%;
+    }
+
+    .bubble-tail {
+      position: absolute;
+      top: calc(100% - max(2px, 0.24cqw) - 0.5px);
+      left: var(--tail-x);
+      width: 2.8cqw;
+      height: 1.45cqw;
+      transform: translateX(-50%);
+      overflow: visible;
+    }
+    .bubble-tail .tail-fill { fill: var(--dlg-cream); }
+    .bubble-tail .tail-line {
+      fill: none;
+      stroke: var(--c);
+      stroke-width: max(2px, 0.24cqw);
+      stroke-linejoin: round;
+    }
+
+    .bubble-head {
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 4px;
+      justify-content: center;
+      gap: 1.1cqw;
+      margin-bottom: 0.3cqw;
     }
 
-    .speech-speaker {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--plum-main);
+    .bubble-name {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 9cqw;
+      padding: 0.15cqw 2.2cqw 0.3cqw;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 85%, #000) 100%);
+      background-color: var(--c);
+      color: #FFFFFF;
+      font-size: clamp(12px, 1.75cqw, 23px);
+      font-weight: 900;
+      line-height: 1.5;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0.15cqw 0.35cqw rgba(57, 36, 45, 0.22);
     }
 
-    .speech-text {
+    .bubble-motif {
+      width: clamp(12px, 1.85cqw, 24px);
+      height: clamp(12px, 1.85cqw, 24px);
+      color: var(--c);
+      flex-shrink: 0;
+    }
+
+    .bubble-text {
       margin: 0;
-      font-size: clamp(0.82rem, 1.7vw, 1.02rem);
-      font-weight: 700;
-      color: #2D1A12;
-      line-height: 1.55;
+      font-size: clamp(13px, 2cqw, 27px);
+      font-weight: 800;
+      line-height: 1.42;
+      color: var(--dlg-text);
+      text-wrap: balance;
     }
 
-    /* On very small phones, keep speech bubble above SVG so it never overlaps Lin's face */
-    @media (max-width: 560px) {
-      .speech-bubble {
+    /* Warm light on the speaking character (the other one stays fully visible) */
+    .speaker-glow {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .is-speaking .speaker-glow {
+      opacity: 1;
+    }
+
+    /* Narrow screens (phones): bubbles sit in their own strip above the scene */
+    @media (max-width: 599px) {
+      .bubble-layer {
         position: relative;
-        top: auto;
-        right: auto;
-        width: auto;
-        margin: 10px 10px 6px;
-        padding: 10px 14px;
+        inset: auto;
+        height: 104px;
+        background: #F5E6CB;
+        border-bottom: 2px solid var(--border-sand);
       }
+      .bubble {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        width: auto;
+        padding: 6px 12px 8px;
+        border-width: 2px;
+        border-radius: 16px;
+      }
+      .bubble--lin { --tail-x: 80%; }
+      .bubble--yazan { --tail-x: 21%; }
+      .bubble-tail { width: 18px; height: 11px; top: calc(100% - 2.5px); }
+      .bubble-tail .tail-line { stroke-width: 2px; }
+      .bubble-head { gap: 6px; margin-bottom: 2px; }
+      .bubble-name { font-size: 12px; padding: 0 14px 1px; min-width: 56px; }
+      .bubble-motif { width: 12px; height: 12px; }
+      .bubble-text { font-size: 13.5px; line-height: 1.4; }
       .top-bar {
         padding: 10px 12px 4px;
       }
@@ -366,6 +472,18 @@
         padding-left: 12px;
         padding-right: 12px;
       }
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     /* ==================== ACTION BAR ==================== */
@@ -796,6 +914,123 @@
         transition-duration: 0.001ms !important;
       }
     }
+    /* ==================== FIT THE WHOLE SCENE IN ONE SCREEN (no inner scrolling) ==================== */
+    html, body {
+      height: 100%;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+    }
+    .top-bar {
+      flex: none;
+      padding: 10px 18px 2px;
+    }
+    #welcome-view {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 12px;
+    }
+    #welcome-view .title-block {
+      flex: none;
+      margin: 0 0 8px;
+    }
+    #welcome-view .title-3d {
+      font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+    }
+    #welcome-view .subtitle {
+      margin-top: 2px;
+    }
+    .stage-wrap {
+      flex: 1 1 0;
+      min-height: 220px;
+      container-type: size;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-wrap .stage-frame {
+      /* the largest 1200×630 frame that fits both the width and the height left */
+      width: min(100cqw, calc((100cqh - 8px) * 1.9048 + 8px));
+      flex: none;
+      border-radius: 22px;
+    }
+    #welcome-view .action-bar {
+      flex: none;
+      margin-top: 10px;
+      gap: 10px 12px;
+      min-height: 52px;
+    }
+    #welcome-view .story-panel {
+      flex: none;
+      margin-top: 8px;
+      min-height: 86px;
+      padding: 10px 20px;
+      border-radius: 20px;
+    }
+    #welcome-view .story-meta { margin-bottom: 4px; }
+    #welcome-view .story-comment { font-size: clamp(1rem, 2vw, 1.15rem); }
+    #welcome-view .story-question-box { margin-top: 6px; padding: 5px 16px; }
+
+    /* Small, quiet dialogue controls */
+    .btn-dialog-next {
+      padding: 6px 18px;
+      font-size: 0.95rem;
+      border-radius: 9999px;
+      min-height: 40px;
+    }
+    .btn-skip {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--brown-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .btn-skip:hover { color: var(--plum-main); }
+
+    /* "افتح الصندوق" with a soft golden glow once the dialogue ends */
+    .btn-glow-gold {
+      animation: goldGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes goldGlow {
+      0%, 100% {
+        box-shadow: 0 6px 0 #3B0E1F, 0 10px 20px rgba(63, 16, 34, 0.28),
+          inset 0 2px 2px rgba(255, 255, 255, 0.35), 0 0 0 0 rgba(246, 196, 83, 0.0), 0 0 14px 2px rgba(246, 196, 83, 0.45);
+      }
+      50% {
+        box-shadow: 0 6px 0 #3B0E1F, 0 10px 20px rgba(63, 16, 34, 0.28),
+          inset 0 2px 2px rgba(255, 255, 255, 0.35), 0 0 0 4px rgba(246, 196, 83, 0.35), 0 0 26px 8px rgba(246, 196, 83, 0.6);
+      }
+    }
+    .reduced-motion .btn-glow-gold {
+      animation: none;
+      box-shadow: 0 6px 0 #3B0E1F, 0 0 0 3px rgba(246, 196, 83, 0.55), 0 0 18px 4px rgba(246, 196, 83, 0.5);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-glow-gold {
+        animation: none;
+        box-shadow: 0 6px 0 #3B0E1F, 0 0 0 3px rgba(246, 196, 83, 0.55), 0 0 18px 4px rgba(246, 196, 83, 0.5);
+      }
+    }
+
+    /* Phones: let the page scroll instead of shrinking the scene too far */
+    @media (max-width: 599px) {
+      body { height: auto; min-height: 100dvh; }
+      #welcome-view { flex: none; }
+      .stage-wrap { flex: none; min-height: 0; container-type: normal; display: block; }
+      .stage-wrap .stage-frame { width: 100%; }
+    }
   </style>
 <link rel="preload" as="image" href="welcome-lin-yazan.png" fetchpriority="high"></head>
 <body>
@@ -837,23 +1072,54 @@
   <main id="welcome-view" class="main-container scene-enter">
     <!-- Scene Title -->
     <div class="title-block">
-      <h1 class="title-3d">افتح صندوق الرحلة</h1>
-      <p class="subtitle">رحلة التكنولوجيا — اكتشف حكاية كل قطعة</p>
+      <h1 class="title-3d">صندوق الرحلة</h1>
+      <p class="subtitle">تُرى ماذا يختبئ بداخله؟</p>
     </div>
 
     <!-- Interactive 3D-Styled Courtyard Stage -->
+    <div class="stage-wrap">
     <div class="stage-frame">
 
-      <!-- Lin's Speech Bubble (Top-right of stage, face stays completely clear) -->
-      <div id="lin-speech-bubble" class="speech-bubble">
-        <div class="speech-header">
-          <span class="dot dot-crimson"></span>
-          <span class="speech-speaker">لين:</span>
+      <!-- Dialogue bubbles: one visible at a time, above the characters' heads -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="tatreez-motif" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 .8l2.7 4.5 5.1-1.1-1.1 5.1 4.5 2.7-4.5 2.7 1.1 5.1-5.1-1.1-2.7 4.5-2.7-4.5-5.1 1.1 1.1-5.1L.8 12l4.5-2.7-1.1-5.1 5.1 1.1z"/>
+          <path fill="#FFF9EB" d="M12 6.6 17.4 12 12 17.4 6.6 12z"/>
+          <path fill="currentColor" d="M12 9.4 14.6 12 12 14.6 9.4 12z"/>
+          <path fill="#FFF9EB" d="M12 2.9l.9 1.6-.9 1-.9-1zM12 21.1l.9-1.6-.9-1-.9 1zM2.9 12l1.6.9 1-.9-1-.9zM21.1 12l-1.6.9-1-.9 1-.9z"/>
+        </symbol>
+      </svg>
+
+      <div class="bubble-layer">
+        <div id="bubble-lin" class="bubble bubble--lin" aria-hidden="true">
+          <div class="bubble-head">
+            <svg class="bubble-motif" aria-hidden="true" focusable="false"><use href="#tatreez-motif" /></svg>
+            <span class="bubble-name">لين</span>
+            <svg class="bubble-motif" aria-hidden="true" focusable="false"><use href="#tatreez-motif" /></svg>
+          </div>
+          <p class="bubble-text"></p>
+          <svg class="bubble-tail" viewBox="0 0 30 19" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="tail-fill" d="M0 -4 H30 V0 H29 L19 18 L1 0 H0 Z" />
+            <path class="tail-line" d="M1 0 L19 18 L29 0" vector-effect="non-scaling-stroke" />
+          </svg>
         </div>
-        <p class="speech-text">
-          «أهلًا! معنا ثلاث أشياء، وكل وحدة إلها حكاية. شو بتحب تكتشف أول؟»
-        </p>
+
+        <div id="bubble-yazan" class="bubble bubble--yazan" aria-hidden="true">
+          <div class="bubble-head">
+            <svg class="bubble-motif" aria-hidden="true" focusable="false"><use href="#tatreez-motif" /></svg>
+            <span class="bubble-name">يزن</span>
+            <svg class="bubble-motif" aria-hidden="true" focusable="false"><use href="#tatreez-motif" /></svg>
+          </div>
+          <p class="bubble-text"></p>
+          <svg class="bubble-tail" viewBox="0 0 30 19" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="tail-fill" d="M0 -4 H30 V0 H29 L11 18 L1 0 H0 Z" />
+            <path class="tail-line" d="M1 0 L11 18 L29 0" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
       </div>
+
+      <!-- Screen-reader announcement of the current line -->
+      <p id="dialogue-live" class="visually-hidden" aria-live="polite"></p>
 
       <!-- Main 3D-Shaded SVG Scene -->
       <svg
@@ -982,6 +1248,13 @@
             </feMerge>
           </filter>
 
+          <!-- Warm light behind the character who is speaking -->
+          <radialGradient id="speakerGlow" cx="50%" cy="45%" r="50%">
+            <stop offset="0%" stop-color="#FFE7A8" stop-opacity="0.95" />
+            <stop offset="45%" stop-color="#FCD77E" stop-opacity="0.5" />
+            <stop offset="100%" stop-color="#F6C453" stop-opacity="0" />
+          </radialGradient>
+
           <!-- Embedded 3D Characters Sprite (Lin & Yazan) -->
           <image id="welcome-sprite" width="1536" height="1024" href="welcome-lin-yazan.png" />
         </defs>
@@ -1051,12 +1324,14 @@
 
         <!-- ==================== 2 & 3. 3D CHARACTERS (YAZAN LEFT, LIN RIGHT) ==================== -->
         <g id="character-yazan" pointer-events="none">
+          <ellipse class="speaker-glow" cx="262" cy="355" rx="175" ry="245" fill="url(#speakerGlow)" />
           <ellipse cx="259" cy="573" rx="59" ry="12" fill="#5A3A1A" opacity=".23" />
           <svg x="175.01" y="165" width="223.99" height="405" viewBox="222 14 542 980" overflow="hidden" aria-hidden="true">
             <use href="#welcome-sprite" />
           </svg>
         </g>
         <g id="character-lin" pointer-events="none">
+          <ellipse class="speaker-glow" cx="975" cy="355" rx="160" ry="245" fill="url(#speakerGlow)" />
           <ellipse cx="956" cy="573" rx="59" ry="12" fill="#5A3A1A" opacity=".23" />
           <svg x="905.47" y="165" width="157.06" height="405" viewBox="953 33 375 967" overflow="hidden" aria-hidden="true">
             <use href="#welcome-sprite" />
@@ -1200,12 +1475,29 @@
         </g>
       </svg>
     </div>
+    </div>
 
     <!-- ==================== ACTION & INSTRUCTION BAR ==================== -->
     <div class="action-bar">
-      <!-- Open Box Button (Visible initially, centered) -->
-      <button id="btn-open-box" type="button" class="btn-3d-plum">
+      <!-- Start the dialogue (visible first) -->
+      <button id="btn-start-adventure" type="button" class="btn-3d-plum">
+        <span>ابدأ المغامرة</span>
+      </button>
+
+      <!-- Next line (small, during the dialogue) -->
+      <button id="btn-dialog-next" type="button" class="btn-3d-ivory btn-dialog-next hidden">
+        <span>التالي</span>
+        <span aria-hidden="true">←</span>
+      </button>
+
+      <!-- Open Box Button (appears with a golden glow after the fourth line) -->
+      <button id="btn-open-box" type="button" class="btn-3d-plum btn-glow-gold hidden">
         <span>افتح الصندوق</span>
+      </button>
+
+      <!-- Skip the dialogue and open the box straight away -->
+      <button id="btn-skip-dialogue" type="button" class="btn-skip">
+        تخطَّ الحوار وافتح الصندوق
       </button>
 
       <!-- Short Instruction (Visible after box opens) -->
@@ -1224,7 +1516,7 @@
     <!-- ==================== FIXED-HEIGHT RESERVED TEXT PANEL ==================== -->
     <section id="story-panel" aria-live="polite" class="story-panel">
       <div id="story-empty" class="story-empty">
-        اضغط على الصندوق أو زر «افتح الصندوق» لتبدأ اكتشاف القطع الثلاث.
+        استمع إلى لين ويزن، ثم افتح الصندوق لتكتشف القطع الثلاث.
       </div>
 
       <div id="story-content" class="story-content hidden">
@@ -1273,6 +1565,42 @@
         }
       };
 
+      /* ==================== DIALOGUE SCRIPT ====================
+         One entry per line. To add a voice later, set `audio` to the file path
+         (e.g. 'audio/welcome/lin-welcome.mp3'); nothing else needs to change.
+         speaker: 'lin' | 'yazan' */
+      const DIALOGUE = [
+        { id: 'lin-welcome',      speaker: 'lin',   text: 'أهلًا بك في رحلة التكنولوجيا! أنا لِين، وسعيدةٌ بأنك معنا!', audio: null },
+        { id: 'yazan-welcome',    speaker: 'yazan', text: 'وأنا يَزَن! سنكتشف معًا كيف غيّرت التكنولوجيا حياتنا!',    audio: null },
+        { id: 'lin-box-question', speaker: 'lin',   text: 'ولكن، ماذا يُخبّئ لنا هذا الصندوق؟',                      audio: null },
+        { id: 'yazan-open-box',   speaker: 'yazan', text: 'هَيّا! اضغط على الصندوق، ولنكتشف أسراره معًا!',            audio: null }
+      ];
+      // Shown after the box opens and the three items have appeared
+      const AFTER_OPEN_LINE =
+        { id: 'lin-items-question', speaker: 'lin', text: 'يا للروعة! ثلاث قطع، ولكلّ قطعة حكاية! أيّها ستكتشف أولًا؟', audio: null };
+
+      const SPEAKER_NAMES = { lin: 'لين', yazan: 'يزن' };
+      const BUBBLE_IN_MS = 300;   // fade + scale in
+      const BUBBLE_OUT_MS = 200;  // previous bubble leaves before the next appears
+
+      // Voice hook: plays a line's audio file when one is set; silent otherwise.
+      const voice = {
+        current: null,
+        play(line) {
+          this.stop();
+          if (!line || !line.audio) return;
+          const a = new Audio(line.audio);
+          this.current = a;
+          a.play().catch(() => {});
+        },
+        stop() {
+          if (this.current) {
+            this.current.pause();
+            this.current = null;
+          }
+        }
+      };
+
       // State (Box ALWAYS starts closed)
       let isBoxOpen = false;
       let hasExploredAny = false;
@@ -1285,6 +1613,8 @@
       let revealTimers = [];
       let itemAnimTimers = [];
       let toastTimer = null;
+      let lineIndex = -1;          // -1: not started; 0..3: current line; DIALOGUE.length: finished
+      let dialogueTimers = [];
 
       // DOM References
       const bodyEl = document.body;
@@ -1307,6 +1637,86 @@
       const storyComment = document.getElementById('story-comment');
       const storyQuestion = document.getElementById('story-question');
       const toastBox = document.getElementById('toast-box');
+
+      const btnStartAdventure = document.getElementById('btn-start-adventure');
+      const btnDialogNext = document.getElementById('btn-dialog-next');
+      const btnSkipDialogue = document.getElementById('btn-skip-dialogue');
+      const dialogueLive = document.getElementById('dialogue-live');
+      const bubbles = {
+        lin: document.getElementById('bubble-lin'),
+        yazan: document.getElementById('bubble-yazan')
+      };
+      const characters = {
+        lin: document.getElementById('character-lin'),
+        yazan: document.getElementById('character-yazan')
+      };
+
+      function clearDialogueTimers() {
+        dialogueTimers.forEach(clearTimeout);
+        dialogueTimers = [];
+      }
+
+      function setSpeaker(speaker) {
+        Object.keys(characters).forEach((k) => {
+          characters[k].classList.toggle('is-speaking', k === speaker);
+        });
+      }
+
+      function hideBubbles() {
+        Object.keys(bubbles).forEach((k) => {
+          bubbles[k].classList.remove('is-visible');
+          bubbles[k].setAttribute('aria-hidden', 'true');
+        });
+        setSpeaker(null);
+        voice.stop();
+      }
+
+      // Show exactly one bubble: the current one leaves first, then the next one appears.
+      function showLine(line) {
+        clearDialogueTimers();
+        const anyVisible = Object.keys(bubbles).some((k) => bubbles[k].classList.contains('is-visible'));
+        hideBubbles();
+        const reveal = () => {
+          const bubble = bubbles[line.speaker];
+          bubble.querySelector('.bubble-text').textContent = line.text;
+          bubble.setAttribute('aria-hidden', 'false');
+          void bubble.getBoundingClientRect();
+          bubble.classList.add('is-visible');
+          setSpeaker(line.speaker);
+          dialogueLive.textContent = SPEAKER_NAMES[line.speaker] + ': ' + line.text;
+          voice.play(line);
+        };
+        if (anyVisible && !userReducedMotion) {
+          dialogueTimers.push(setTimeout(reveal, BUBBLE_OUT_MS));
+        } else {
+          reveal();
+        }
+      }
+
+      function startDialogue() {
+        if (isBoxOpen) return;
+        btnStartAdventure.classList.add('hidden');
+        btnDialogNext.classList.remove('hidden');
+        lineIndex = 0;
+        showLine(DIALOGUE[0]);
+        btnDialogNext.focus();
+      }
+
+      function nextLine() {
+        if (isBoxOpen || lineIndex < 0) return;
+        lineIndex += 1;
+        if (lineIndex < DIALOGUE.length) {
+          showLine(DIALOGUE[lineIndex]);
+        }
+        if (lineIndex >= DIALOGUE.length - 1) {
+          // Fourth line is on screen: offer "افتح الصندوق" (the box never opens by itself)
+          lineIndex = Math.min(lineIndex, DIALOGUE.length - 1);
+          btnDialogNext.classList.add('hidden');
+          btnSkipDialogue.classList.add('hidden');
+          btnOpenBox.classList.remove('hidden');
+          btnOpenBox.focus();
+        }
+      }
 
       function scheduleItemAnim(fn, delay) {
         const id = setTimeout(fn, delay);
@@ -1348,6 +1758,12 @@
         journeyBox.classList.add('box-opened');
         journeyBox.setAttribute('aria-expanded', 'true');
 
+        // End the dialogue wherever it was
+        clearDialogueTimers();
+        hideBubbles();
+        lineIndex = DIALOGUE.length;
+        [btnStartAdventure, btnDialogNext, btnSkipDialogue].forEach((b) => b.classList.add('hidden'));
+
         btnOpenBox.classList.add('hidden');
         instructionPill.classList.remove('hidden');
         storyEmpty.textContent = 'المس أي قطعة على الطاولة لتكتشف حكايتها!';
@@ -1367,6 +1783,12 @@
             revealTimers.push(rid);
           }
         });
+
+        // Once the three items are on the table, Lin asks which one to explore first
+        const itemsReadyMs = userReducedMotion ? 0 : 320 + 2 * 260 + 650;
+        dialogueTimers.push(setTimeout(() => {
+          if (!hasExploredAny) showLine(AFTER_OPEN_LINE);
+        }, itemsReadyMs));
       }
 
       // Reset ONLY item-specific animations (never touches revealTimers)
@@ -1384,6 +1806,8 @@
 
         resetItemAnimations();
         activeItemKey = key;
+        clearDialogueTimers();
+        hideBubbles();
 
         // Highlight the selected item while keeping the other items visible.
         Object.keys(ITEMS_DATA).forEach((k) => {
@@ -1440,6 +1864,8 @@
       // Transition Between Welcome Scene & Home Screen
       function showHomeScreen() {
         resetItemAnimations();
+        clearDialogueTimers();
+        voice.stop();
         window.parent.postMessage('technology-grade5:enter-home', '*');
       }
 
@@ -1465,7 +1891,10 @@
       }
 
       // Event Bindings
-      bindInteractive(btnOpenBox, openBox);
+      btnStartAdventure.addEventListener('click', startDialogue);
+      btnDialogNext.addEventListener('click', nextLine);
+      btnSkipDialogue.addEventListener('click', openBox);
+      btnOpenBox.addEventListener('click', openBox);
       bindInteractive(journeyBox, openBox);
 
       bindInteractive(document.getElementById('item-cart'), () => selectItem('cart'));
