@@ -37,6 +37,62 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
   const course = document.createElement('iframe');
   course.id = 'course';
   course.title = document.title;
+  let entered = false, quiet = true, reduced = false, ready = false, played = false;
+  let timer, control, start, doc;
+  const voice = new Audio('assets/audio/yazan-home-welcome-v3.mp3');
+  function atHome() {
+    return ready && !intro.open && !document.hidden && !doc.hidden &&
+      (!course.contentWindow.location.hash || course.contentWindow.location.hash === '#main') &&
+      start.getBoundingClientRect().bottom > 0 && !doc.querySelector('dialog[open]');
+  }
+  function label(active) {
+    if (!control) return;
+    control.textContent = active ? 'إيقاف الصوت' : 'استمع إلى يزن';
+    control.setAttribute('aria-pressed', String(active));
+  }
+  function stop() {
+    clearTimeout(timer);
+    voice.pause();
+    label(false);
+  }
+  function play() {
+    if (!atHome()) return;
+    voice.currentTime = 0;
+    label(true);
+    voice.play().catch(() => label(false));
+  }
+  function schedule() {
+    if (!ready || !entered || played || quiet) return;
+    played = true;
+    timer = setTimeout(play, 500);
+  }
+  function setupHome(page) {
+    doc = page.document;
+    start = doc.querySelector('.hero-buttons a[href="#village"]');
+    if (!start) return;
+    control = doc.createElement('button');
+    control.type = 'button';
+    control.className = 'welcome-replay';
+    control.style.cssText = 'min-height:44px;padding:4px 10px;font-size:1rem';
+    start.parentElement.style.flexWrap = 'wrap';
+    start.parentElement.appendChild(control);
+    label(false);
+    control.onclick = () => { clearTimeout(timer); if (voice.paused) play(); else stop(); };
+    voice.onended = () => {
+      label(false);
+      if (atHome() && !reduced && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        start.animate?.([{outline:'0px solid transparent'},{outline:'4px solid #dfa92b'},{outline:'0px solid transparent'}],{duration:850});
+    };
+    doc.addEventListener('click', e => {
+      if (e.target.closest('a,button') && !control.contains(e.target)) stop();
+    },true);
+    page.addEventListener('hashchange',stop);
+    page.addEventListener('pagehide',stop);
+    document.addEventListener('visibilitychange',stop);
+    page.addEventListener('scroll', () => {if (start.getBoundingClientRect().bottom <= 0) stop();},{passive:true});
+    ready = true;
+    schedule();
+  }
   function loadCourse() {
     if (course.isConnected) return;
     course.src = 'course-v11.html' + (location.hash || '#main');
@@ -49,6 +105,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         course.replaceWith(retry);
         return;
       }
+      setupHome(page);
       function syncAddress() {
         history.replaceState(null, '', location.pathname + location.search + page.location.hash);
         document.title = page.document.title;
@@ -64,14 +121,20 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     return;
   }
   window.addEventListener('message', event => {
-    if (event.source === welcome.contentWindow && event.data === 'technology-grade5:enter-home') intro.close();
+    if (!intro.open || event.source !== welcome.contentWindow) return;
+    if (event.data?.type !== 'technology-grade5:enter-home' && event.data !== 'technology-grade5:enter-home') return;
+    quiet = event.data.muted !== false;
+    reduced = !!event.data.reduced;
+    entered = true;
+    intro.close();
   });
   intro.addEventListener('close', () => {
     welcome.remove();
     course.focus();
+    schedule();
   });
   intro.showModal();
-  welcome.src = 'welcome.html';
+  welcome.src = 'welcome.html?home=3';
   loadCourse();
 })();
 </script>

@@ -2399,7 +2399,7 @@
         sound.stopAll();
         const leave = () => {
           sound.stopAll();
-          window.parent.postMessage('technology-grade5:enter-home', '*');
+          window.parent.postMessage({ type: 'technology-grade5:enter-home', muted: sound.muted, reduced: userReducedMotion }, '*');
         };
         if (withTransition === true && SFX.journey && !sound.muted) {
           sound.playSfx('journey');
