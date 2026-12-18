@@ -39,7 +39,9 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
   course.title = document.title;
   let entered = false, quiet = true, reduced = false, ready = false, played = false;
   let timer, control, start, doc;
-  const voice = new Audio('assets/audio/yazan-home-welcome-v3.mp3');
+  const voice = new Audio();
+  voice.preload = 'none';
+  const homeTrack = 'assets/audio/yazan-home-welcome-v3.mp3';
   function atHome() {
     return ready && !intro.open && !document.hidden && !doc.hidden &&
       (!course.contentWindow.location.hash || course.contentWindow.location.hash === '#main') &&
@@ -57,7 +59,8 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
   }
   function play() {
     if (!atHome()) return;
-    voice.currentTime = 0;
+    if (!voice.getAttribute('src')) voice.src = homeTrack;
+    else voice.currentTime = 0;
     label(true);
     voice.play().catch(() => label(false));
   }
@@ -67,6 +70,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     timer = setTimeout(play, 500);
   }
   function setupHome(page) {
+    if (ready) return;
     doc = page.document;
     start = doc.querySelector('.hero-buttons a[href="#village"]');
     if (!start) return;
@@ -90,6 +94,32 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     page.addEventListener('pagehide',stop);
     document.addEventListener('visibilitychange',stop);
     page.addEventListener('scroll', () => {if (start.getBoundingClientRect().bottom <= 0) stop();},{passive:true});
+    // A tap may arrive before the map section is parsed. Preserve native hash
+    // navigation and align the map as soon as the first card is present.
+    let pendingMap = false, observer;
+    const showMap = () => {
+      if (!pendingMap) return;
+      const map = doc.getElementById('village');
+      if (!map || !map.querySelector('.unit-card')) return;
+      observer?.disconnect();
+      pendingMap = false;
+      if (page.location.hash === '#village') map.scrollIntoView({block:'start',behavior:'instant'});
+    };
+    doc.addEventListener('click', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+      observer?.disconnect();
+      pendingMap = false;
+      if (link.getAttribute('href') !== '#village' || doc.readyState !== 'loading') return;
+      pendingMap = true;
+      if (page.location.hash !== '#village') page.location.hash = 'village';
+      e.preventDefault();
+      observer = new MutationObserver(showMap);
+      observer.observe(doc, {childList:true,subtree:true});
+      showMap();
+    });
+    doc.addEventListener('DOMContentLoaded', () => { showMap(); observer?.disconnect(); }, {once:true});
     ready = true;
     schedule();
   }
@@ -180,7 +210,24 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
   function loadCourse() {
     if (course.isConnected) return;
     course.src = 'course-v11.html' + (location.hash || '#main');
+    // Bind the home controls while the browser is still streaming the lessons.
+    let probe, watch;
+    function bindEarly() {
+      const root = course.contentDocument;
+      if (!root || root.URL === 'about:blank') return;
+      clearInterval(probe);
+      function bindButtons() {
+        if (!root.getElementById('welcome-replay')) return;
+        watch.disconnect();
+        setupHome(course.contentWindow);
+      }
+      watch = new MutationObserver(bindButtons);
+      watch.observe(root, {childList:true,subtree:true});
+      bindButtons();
+    }
     course.addEventListener('load', () => {
+      clearInterval(probe);
+      watch?.disconnect();
       const page = course.contentWindow;
       if (!page.document.getElementById('hero-title')) {
         const retry = document.createElement('a');
@@ -199,6 +246,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       if (location.hash) syncAddress();
       if (!intro.open) course.focus();
     });
+    probe = setInterval(bindEarly, 40);
     document.body.insertBefore(course, intro);
   }
   if (location.hash || !intro.showModal) {
