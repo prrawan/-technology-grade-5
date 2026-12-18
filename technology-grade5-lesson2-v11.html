@@ -93,6 +93,90 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     ready = true;
     schedule();
   }
+  function setupUnit(page) {
+    const d = page.document, unit = d.querySelector('[data-view="unit"]');
+    const anchor = unit?.querySelector('.unit-heading');
+    if (!anchor) return;
+    const lines = [
+      ['lin','لين','يَزَن، هل تساءلتَ يومًا كيف كانت حياة الناس قبل اختراع السيارات والهواتف؟'],
+      ['yazan','يزن','سؤالٌ جميل يا لِين! هيّا نكتشف كيف تطوّرت الأدوات ووسائل الاتصال عبر الزمن!']
+    ];
+    const panel = d.createElement('div');
+    panel.className = 'u1-talk';
+    panel.innerHTML = '<div class="u1-bubble" hidden aria-live="polite"><strong></strong><span></span></div><button type="button" class="welcome-replay">استمع إلى لين ويزن</button>';
+    const style = d.createElement('style');
+    style.textContent = `
+    .u1-talk {text-align:center;margin:12px auto 0;max-width:32rem}
+    .u1-talk button {min-height:44px;padding:5px 14px;font:inherit;font-weight:700;color:#731c36;border:1px solid #a76273;border-radius:24px;background:#fffaf0;cursor:pointer}
+    .u1-bubble:not([hidden]){display:block;background:#fff9eb;color:#39242d;border:2px solid var(--speaker);border-radius:22px;padding:10px 14px;margin:0 auto 10px;line-height:1.65;font-size:clamp(17px,1.65vw,21px);font-weight:700}
+    .u1-bubble strong{display:table;margin:0 auto 4px;padding:1px 20px;border-radius:24px;background:var(--speaker);color:white}
+    `;
+    d.head.appendChild(style);
+    const description = anchor.nextElementSibling;
+    description.after(panel);
+    const bubble = panel.firstElementChild, button = panel.lastElementChild;
+    const clip = new page.Audio();
+    clip.preload = 'none';
+    let run = 0, busy = false, visited = false, pending;
+    function active() { return !unit.hidden && !intro.open && !document.hidden && !d.hidden; }
+    function reset() {
+      ++run;
+      clearTimeout(pending);
+      clip.onended = clip.onerror = null;
+      clip.pause();
+      busy = false;
+      bubble.hidden = true;
+      description.hidden = false;
+      button.textContent = 'استمع إلى لين ويزن';
+    }
+    function begin() {
+      if (!active()) return;
+      stop();
+      reset();
+      busy = true;
+      const token = run;
+      function line(i) {
+        if (token !== run || !active()) return;
+        const [key,name,text] = lines[i];
+        clip.src = 'assets/audio/unit1/unit1-' + key + '-intro.mp3';
+        button.textContent = 'إيقاف الحوار';
+        function fail() { if (token === run) reset(); }
+        clip.onerror = fail;
+        clip.onplaying = () => {
+          if (token !== run) return;
+          bubble.style.setProperty('--speaker',i ? '#566629' : '#861735');
+          bubble.firstElementChild.textContent = name;
+          bubble.lastElementChild.textContent = text;
+          description.hidden = true;
+          bubble.hidden = false;
+        };
+        clip.onended = () => {
+          if (token !== run) return;
+          if (!i) pending = setTimeout(() => line(1),300);
+          else {
+            reset();
+            if (!reduced && !page.matchMedia('(prefers-reduced-motion: reduce)').matches && !d.querySelector('.reduced-motion'))
+              unit.querySelectorAll('.lesson').forEach(card => card.animate?.([{outline:'0 solid transparent'},{outline:'3px solid #bd913d'},{outline:'0 solid transparent'}],{duration:900}));
+          }
+        };
+        clip.play().catch(fail);
+      }
+      line(0);
+    }
+    button.onclick = () => busy ? reset() : begin();
+    function route() {
+      if (!active()) { reset(); return; }
+      if (!visited) {
+        visited = true;
+        if (!entered || !quiet) begin();
+      }
+    }
+    new MutationObserver(route).observe(unit,{attributes:true,attributeFilter:['hidden']});
+    d.addEventListener('click',e => { if (busy && !panel.contains(e.target) && e.target.closest('a,button')) reset(); },true);
+    page.addEventListener('pagehide',reset);
+    document.addEventListener('visibilitychange',() => {if(document.hidden) reset()});
+    route();
+  }
   function loadCourse() {
     if (course.isConnected) return;
     course.src = 'course-v11.html' + (location.hash || '#main');
@@ -106,6 +190,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         return;
       }
       setupHome(page);
+      setupUnit(page);
       function syncAddress() {
         history.replaceState(null, '', location.pathname + location.search + page.location.hash);
         document.title = page.document.title;
