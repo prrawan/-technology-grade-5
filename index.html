@@ -168,7 +168,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       function line(i) {
         if (token !== run || !active()) return;
         const [key,name,text] = lines[i];
-        clip.src = 'assets/audio/unit1/unit1-' + key + '-intro.mp3';
+        clip.src = 'assets/audio/unit1/unit1-' + key + '-intro.mp3' + (key === 'lin' ? '?v=15' : '');
         button.textContent = 'إيقاف الحوار';
         function fail() { if (token === run) reset(); }
         clip.onerror = fail;
@@ -294,7 +294,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     schedule();
   });
   intro.showModal();
-  welcome.src = 'welcome.html?home=3';
+  welcome.src = 'welcome.html?home=15';
   loadCourse();
 })();
 </script>
