@@ -306,7 +306,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         if (token !== run) return;
         if (!active()) { reset(); return; }
         if (i >= cues.length) { reset(); pending = setTimeout(follow,400); return; }
-        clip.src = 'assets/audio/lesson1/' + cues[i++] + '.mp3';
+        clip.src = cues[i++] + '.mp3';
         clip.onerror = fail;
         clip.onended = () => { if (token === run) pending = setTimeout(next,250); };
         clip.play().catch(fail);
