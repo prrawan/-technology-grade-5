@@ -2038,6 +2038,7 @@ dialog[open]{animation:vr-dialog .35s var(--vr-ease)}
       }
 
       function resetActivity() {
+        try{parent.postMessage({kind:&#x27;olive-voice&#x27;,cue:&#x27;reset&#x27;},&#x27;*&#x27;)}catch(e){}
         if (state.rafId) {
           cancelAnimationFrame(state.rafId);
           state.rafId = null;
@@ -2093,6 +2094,7 @@ dialog[open]{animation:vr-dialog .35s var(--vr-ease)}
       function selectPrediction(choice) {
         if (state.phase !== &quot;before&quot;) return;
         state.prediction = choice;
+        try{parent.postMessage({kind:&#x27;olive-voice&#x27;,cue:&#x27;predicted&#x27;},&#x27;*&#x27;)}catch(e){}
 
         choiceHand.classList.toggle(&quot;is-selected&quot;, choice === &quot;hand&quot;);
         choiceComb.classList.toggle(&quot;is-selected&quot;, choice === &quot;comb&quot;);
@@ -2300,6 +2302,7 @@ dialog[open]{animation:vr-dialog .35s var(--vr-ease)}
       }
 
       function showFinalResults() {
+        try{parent.postMessage({kind:&#x27;olive-voice&#x27;,cue:&#x27;finished&#x27;},&#x27;*&#x27;)}catch(e){}
         state.phase = &quot;after&quot;;
         statusPill.textContent = &quot;بعد القطف&quot;;
         statusPill.className = &quot;status-pill is-done&quot;;
@@ -4086,9 +4089,9 @@ addEventListener(&#x27;message&#x27;, event =&gt; {
       /* Clean audio extension hooks for future sound effects (silent for now) */
       const AudioHooks = {
         onSelect: function () {},
-        onCorrect: function () {},
-        onWrong: function () {},
-        onToolboxOpen: function () {}
+        onCorrect: function () { try{parent.postMessage({kind:&#x27;assessment-voice&#x27;,event:&#x27;correct&#x27;},&#x27;*&#x27;)}catch(e){} },
+        onWrong: function () { try{parent.postMessage({kind:&#x27;assessment-voice&#x27;,event:&#x27;wrong&#x27;},&#x27;*&#x27;)}catch(e){} },
+        onToolboxOpen: function () { try{parent.postMessage({kind:&#x27;assessment-voice&#x27;,event:&#x27;finale&#x27;},&#x27;*&#x27;)}catch(e){} }
       };
 
       const MISSIONS = [

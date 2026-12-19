@@ -233,6 +233,148 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     document.addEventListener('visibilitychange',() => {if(document.hidden) reset()});
     route();
   }
+  function setupLesson1(page) {
+    const d = page.document, lesson = d.querySelector('.first-lesson[data-view="lesson"]');
+    if (!lesson || lesson.querySelector('.l1-listen')) return;
+    const $ = s => lesson.querySelector(s);
+    const parts = [
+      [$('.board-task'), 'h2', ['l1-board-intro']],
+      [$('.places'), 'h2', ['l1-places-intro']],
+      [$('.concept'), 'h2', ['l1-concept-instruction']],
+      [$('.world-options')?.closest('section'), 'h2', ['l1-world-intro']],
+      [$('.evolution-video'), 'h2', ['l1-video-intro']],
+      [$('#olive-lesson'), null, ['l1-olive-intro','l1-olive-prediction']],
+      [$('.light-lesson'), 'h2', ['l1-light-intro']],
+      [$('.light-home'), '.task-label', ['l1-gaza-problem']],
+      [$('.king-lesson'), 'h2', ['l1-king-story']],
+      [$('.lesson-assessment'), 'h2', ['l1-assessment-intro']]
+    ].filter(p => p[0]);
+    if (parts.length < 10) return;
+    const style = d.createElement('style');
+    style.textContent = `
+    .l1-listen{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;min-height:44px;margin:8px auto;padding:4px 16px;font:inherit;font-size:1rem;font-weight:700;color:#731c36;border:1px solid #a76273;border-radius:24px;background:#fffaf0;cursor:pointer}
+    .l1-listen[aria-pressed="true"]{background:#f6e3c4}
+    .l1-listen:focus-visible{outline:3px solid #bd913d;outline-offset:2px}
+    .light-home .l1-listen{margin:8px 0}
+    `;
+    d.head.appendChild(style);
+    const clip = new page.Audio();
+    clip.preload = 'none';
+    const played = new Set(), near = new Set();
+    let run = 0, busy = false, owner = null, praise = 0, pending;
+    for (const part of parts) {
+      const [box, where, cues] = part;
+      const button = d.createElement('button');
+      button.type = 'button';
+      button.className = 'l1-listen';
+      button.setAttribute('aria-pressed','false');
+      button.textContent = 'استمع';
+      const mark = where && box.querySelector(where);
+      if (mark) mark.after(button);
+      else box.prepend(button);
+      part.push(button);
+      button.onclick = () => {
+        if (busy && owner === button) { reset(); return; }
+        played.add(part);
+        say(cues, button);
+      };
+    }
+    function active() { return !lesson.hidden && !intro.open && !document.hidden && !d.hidden; }
+    function own(button) {
+      if (owner) { owner.textContent = 'استمع'; owner.setAttribute('aria-pressed','false'); }
+      owner = button;
+      if (button) { button.textContent = 'إيقاف الصوت'; button.setAttribute('aria-pressed','true'); }
+    }
+    function reset() {
+      ++run;
+      clearTimeout(pending);
+      clip.onended = clip.onerror = null;
+      clip.pause();
+      busy = false;
+      own(null);
+    }
+    function say(cues, button) {
+      if (!active()) return;
+      stop();
+      reset();
+      busy = true;
+      own(button || null);
+      const token = run;
+      let i = 0;
+      function fail() { if (token === run) reset(); }
+      function next() {
+        if (token !== run) return;
+        if (!active()) { reset(); return; }
+        if (i >= cues.length) { reset(); pending = setTimeout(follow,400); return; }
+        clip.src = 'assets/audio/lesson1/' + cues[i++] + '.mp3';
+        clip.onerror = fail;
+        clip.onended = () => { if (token === run) pending = setTimeout(next,250); };
+        clip.play().catch(fail);
+      }
+      next();
+    }
+    // Section introductions play once per visit, one at a time, as each
+    // section reaches the middle of the screen.
+    function auto() { return !(entered && quiet); }
+    function follow() {
+      if (busy || !active() || !auto()) return;
+      const middle = page.innerHeight / 2, gap = p => {
+        const r = p[0].getBoundingClientRect();
+        return r.top <= middle && r.bottom >= middle ? 0 : Math.min(Math.abs(r.top - middle), Math.abs(r.bottom - middle));
+      };
+      const part = parts.filter(p => near.has(p) && !played.has(p)).sort((a,b) => gap(a) - gap(b))[0];
+      if (!part) return;
+      played.add(part);
+      say(part[2], part[3]);
+    }
+    const watch = new page.IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const part = parts.find(p => p[0] === entry.target);
+        if (entry.isIntersecting) near.add(part); else near.delete(part);
+      }
+      follow();
+    }, {rootMargin:'-30% 0px -30% 0px'});
+    for (const part of parts) watch.observe(part[0]);
+    const fields = ['agriculture','medicine','communication','automation'];
+    lesson.addEventListener('click', e => {
+      const t = e.target.closest('button');
+      if (!t || t.classList.contains('l1-listen')) return;
+      for (const p of parts) if (p[0].contains(t)) played.add(p);
+      const ok = el => el?.dataset.correct === 'true';
+      if (t.matches('[data-board]')) say([t.dataset.board === 'cloth' ? 'l1-board-correct' : 'l1-board-retry']);
+      else if (t.matches('.places .place-option[data-place]')) say(['l1-place-' + t.dataset.place]);
+      else if (t.id === 'check-definition') say(ok(d.getElementById('definition-feedback')) ? ['l1-concept-definition','l1-concept-example'] : ['feedback-retry']);
+      else if (t.matches('.world-options button')) {
+        const i = [...lesson.querySelectorAll('.world-options button')].indexOf(t);
+        if (fields[i]) say(['l1-world-' + fields[i], 'l1-world-drawing']);
+      }
+      else if (t.id === 'check-light') say(ok($('.light-feedback')) ? ['l1-light-correct'] : ['feedback-retry']);
+      else if (t.matches('[data-king-choice]')) say([t.dataset.kingChoice === 'shoes' ? 'l1-king-solution' : 'feedback-retry']);
+    });
+    $('#evolution-video')?.addEventListener('play', reset);
+    const olive = $('#olive-lesson-frame'), test = $('#lesson-assessment-frame');
+    page.addEventListener('message', e => {
+      const data = e.data || {};
+      if (olive && e.source === olive.contentWindow && data.kind === 'olive-voice') {
+        if (data.cue !== 'reset') played.add(parts.find(p => p[0].contains(olive)));
+        if (data.cue === 'predicted') say(['l1-olive-experiment']);
+        else if (data.cue === 'finished') say(['l1-olive-result']);
+      } else if (test && e.source === test.contentWindow && data.kind === 'assessment-voice') {
+        played.add(parts.find(p => p[0].contains(test)));
+        if (data.event === 'correct') say([praise++ % 2 ? 'feedback-continue' : 'feedback-excellent']);
+        else if (data.event === 'wrong') say(['feedback-retry']);
+        else if (data.event === 'finale') say(['l1-assessment-complete']);
+      }
+    });
+    new MutationObserver(() => {
+      if (lesson.hidden) { reset(); played.clear(); }
+    }).observe(lesson,{attributes:true,attributeFilter:['hidden']});
+    d.addEventListener('click', e => { if (busy && !lesson.contains(e.target) && e.target.closest('a,button')) reset(); },true);
+    lesson.addEventListener('click', e => { if (busy && e.target.closest('a[href]')) reset(); },true);
+    page.addEventListener('hashchange', () => { if (lesson.hidden) reset(); });
+    page.addEventListener('pagehide',reset);
+    document.addEventListener('visibilitychange',() => {if(document.hidden) reset()});
+  }
   function loadCourse() {
     if (course.isConnected) return;
     course.src = 'course-v11.html' + (location.hash || '#main');
@@ -265,6 +407,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       }
       setupHome(page);
       setupUnit(page);
+      setupLesson1(page);
       function syncAddress() {
         history.replaceState(null, '', location.pathname + location.search + page.location.hash);
         document.title = page.document.title;
