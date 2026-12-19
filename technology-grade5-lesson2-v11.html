@@ -126,7 +126,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
   function setupUnit(page) {
     const d = page.document, unit = d.querySelector('[data-view="unit"]');
     const anchor = unit?.querySelector('.unit-heading');
-    if (!anchor) return;
+    if (!anchor?.nextElementSibling || unit.querySelector('.u1-talk')) return;
     const lines = [
       ['lin','لين','يَزَن، هل تساءلتَ يومًا كيف كانت حياة الناس قبل اختراع السيارات والهواتف؟'],
       ['yazan','يزن','سؤالٌ جميل يا لِين! هيّا نكتشف كيف تطوّرت الأدوات ووسائل الاتصال عبر الزمن!']
@@ -152,7 +152,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     function reset() {
       ++run;
       clearTimeout(pending);
-      clip.onended = clip.onerror = null;
+      clip.onplaying = clip.onended = clip.onerror = null;
       clip.pause();
       busy = false;
       bubble.hidden = true;
@@ -195,12 +195,38 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     }
     button.onclick = () => busy ? reset() : begin();
     function route() {
-      if (!active()) { reset(); return; }
+      if (!active() || page.location.hash !== '#unit-one') { reset(); return; }
       if (!visited) {
         visited = true;
         if (!entered || !quiet) begin();
       }
     }
+    // Let the regular router take over when the full document has parsed.
+    const home = d.querySelector('[data-view="home"]');
+    function earlyRoute() {
+      if (d.readyState !== 'loading' || !home) return;
+      const hash = page.location.hash;
+      if (hash === '#unit-one') {
+        home.hidden = true;
+        unit.hidden = false;
+        page.scrollTo({top:0,behavior:'instant'});
+        route();
+      } else if (!unit.hidden) {
+        reset();
+        if (['','#main','#village','#about'].includes(hash)) {
+          unit.hidden = true;
+          home.hidden = false;
+          const target = d.getElementById(hash.slice(1) || 'main');
+          target?.scrollIntoView({block:'start',behavior:'instant'});
+        }
+      }
+    }
+    if (d.readyState === 'loading') {
+      page.addEventListener('hashchange',earlyRoute);
+      d.addEventListener('DOMContentLoaded',() => page.removeEventListener('hashchange',earlyRoute),{once:true});
+      earlyRoute();
+    }
+    page.addEventListener('hashchange',route);
     new MutationObserver(route).observe(unit,{attributes:true,attributeFilter:['hidden']});
     d.addEventListener('click',e => { if (busy && !panel.contains(e.target) && e.target.closest('a,button')) reset(); },true);
     page.addEventListener('pagehide',reset);
@@ -217,9 +243,10 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       if (!root || root.URL === 'about:blank') return;
       clearInterval(probe);
       function bindButtons() {
-        if (!root.getElementById('welcome-replay')) return;
+        if (!ready && root.getElementById('welcome-replay')) setupHome(course.contentWindow);
+        if (!root.querySelector('[data-view="unit"] .unit-heading + p')) return;
+        setupUnit(course.contentWindow);
         watch.disconnect();
-        setupHome(course.contentWindow);
       }
       watch = new MutationObserver(bindButtons);
       watch.observe(root, {childList:true,subtree:true});
