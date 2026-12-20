@@ -281,12 +281,21 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
       const completed=Array.isArray(record.completed)?record.completed:[];
       const items=Array.isArray(record.items)?record.items:[];
-      const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
-      const unlocked=earned('lesson-one-final-assessment')&&earned('lesson-two-book-delivery');
+      const hasLessonOne=earned('lesson-one-final-assessment');
+      const hasLessonTwo=earned('lesson-two-book-delivery');
+      const unlocked=hasLessonOne&&hasLessonTwo;
       button.disabled=!unlocked;
       button.setAttribute('aria-disabled',String(!unlocked));
-      button.textContent=unlocked?'انتقل إلى تحدّي الوحدة ←':'أكمل الدرس الأول لاكتساب النجمتين';
+      button.textContent=unlocked?'انتقل إلى تحدّي الوحدة ←':hasLessonOne?'أكمل الدرس الثاني لفتح التحدّي':hasLessonTwo?'أكمل الدرس الأول لفتح التحدّي':'أكمل التقويمين لاكتساب النجمتين';
       button.title=unlocked?'تحدّي الوحدة متاح':'تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين';
+      const status=root.querySelector('#challenge-unlock-status');
+      if(status)status.textContent=unlocked
+        ?'ممتاز! حصلت على نجمتَي الدرسين، وأصبح تحدّي الوحدة متاحًا.'
+        :hasLessonOne
+          ?'حصلت على نجمة الدرس الأول. أكمل الدرس الثاني لاكتساب النجمة الثانية وفتح التحدّي.'
+          :hasLessonTwo
+            ?'حصلت على نجمة الدرس الثاني. أكمل الدرس الأول لاكتساب النجمة الثانية وفتح التحدّي.'
+            :'أكمل التقويم الختامي للدرسين واكتسب النجمتين لفتح تحدّي الوحدة.';
       button.onclick=unlocked?()=>page.top.location.assign(new URL('challenge.html',page.top.location.href).href):null;
     }
     function watchResult(){
@@ -678,7 +687,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
               <button type="button" class="btn-secondary" id="btn-back-unit">العودة إلى الوحدة</button>
               <span id="replay-slot"></span>
             </div>
-            <p class="challenge-note" id="challenge-unlock-status" role="status">أكمل الدرس الأول لاكتساب النجمتين وفتح التحدّي.</p>
+            <p class="challenge-note" id="challenge-unlock-status" role="status">جارٍ تحديث حالة استحقاق تحدّي الوحدة…</p>
           </section>`;
         root.querySelector('.app-shell')?.classList.add('final-state');
         for(const child of lesson.children){if(!child.matches('.return,h1,.signal-game'))child.hidden=true;}
@@ -692,6 +701,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
             for(const child of lesson.children)child.hidden=false;
             if(finalSection)for(const child of finalSection.children)child.hidden=false;
             if(heading)heading.textContent='تكنولوجيا الاتصال';
+            render();
           });
           restart.textContent='أعد اللعبة';restart.className='btn-secondary';restart.removeAttribute('id');slot?.replaceWith(restart);
         }
