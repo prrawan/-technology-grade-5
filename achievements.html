@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f1e5">
+<title>إنجازاتي | رحلة التكنولوجيا</title>
+<style>
+:root{color-scheme:light;--paper:#f7f1e5;--paper2:#fffdf7;--ink:#633f34;--wine:#811d3b;--wine2:#9b2c4c;--gold:#d7a13b;--gold2:#f6e6b6;--olive:#657943;--line:#e7d8bf;--muted:#867567;--shadow:#d9cbb5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#fffaf0 0,#f7f1e5 70%);color:var(--ink);font-family:"Tajawal","Tahoma",Arial,sans-serif;font-weight:700;line-height:1.55}
+button,a{font:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px clamp(14px,4vw,54px);background:#fffdf8;border-bottom:3px solid #dfcfb9}
+.brand{display:flex;align-items:center;gap:12px;color:var(--wine);font-size:clamp(16px,2vw,21px);text-decoration:none;white-space:nowrap}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:var(--wine);color:#fff;display:grid;place-items:center;box-shadow:0 2px 0 #531226}
+.nav{display:flex;align-items:center;gap:clamp(12px,3vw,36px);padding:8px clamp(16px,3vw,34px);border-radius:999px;background:#eee7db;color:#5b4a40}
+.nav a{color:inherit;text-decoration:none;font-size:15px;white-space:nowrap}
+.nav a:hover{color:var(--wine)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.pill{min-height:42px;min-width:42px;border:1px solid var(--line);border-radius:12px;background:#fffaf0;color:var(--wine);display:flex;align-items:center;justify-content:center;padding:4px 10px;text-decoration:none}
+.pill.star-count{background:#fff4d3;border-color:#e8cf8e;color:#b78327;gap:7px;font-size:16px}
+.pill.trophy{background:var(--wine);color:#fff;border-color:#a24b64;box-shadow:0 2px 0 #531226}
+main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
+.page-title{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:8px auto 16px;color:var(--wine);font-size:clamp(34px,5vw,48px);line-height:1.2}
+.branch{color:var(--olive);font-size:clamp(28px,4vw,42px);transform:rotate(-18deg)}
+.decor{display:flex;align-items:center;gap:14px;color:#d7b7a7;margin:0 4px 14px}
+.decor:before,.decor:after{content:"";height:1px;flex:1;background:repeating-linear-gradient(90deg,#d9bcae 0 4px,transparent 4px 12px)}
+.decor span{color:var(--wine);font-size:18px}
+.summary{display:grid;grid-template-columns:minmax(210px,32%) 1fr;gap:clamp(18px,3vw,34px);align-items:center;padding:16px;border:1px solid var(--line);border-radius:22px;background:#fffdf8;box-shadow:0 4px 0 var(--shadow),0 12px 26px #6d45200b}
+.chest{width:100%;max-height:220px;aspect-ratio:1.42;display:block;border-radius:16px;background:linear-gradient(145deg,#f2dfb6,#e8c98f);overflow:hidden}
+.summary-copy{text-align:center}
+.summary-copy h2{margin:0 0 2px;color:var(--wine);font-size:clamp(23px,3vw,30px)}
+.summary-copy p{margin:0 0 16px;color:#705c4f;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:15px;background:#f8f3e8;padding:8px}
+.stat strong{font-size:clamp(24px,3vw,30px);color:var(--wine);line-height:1.2}
+.stat strong.gold{color:var(--gold)}
+.stat span{font-size:14px;color:#665347}
+.section-title{text-align:center;color:var(--wine);font-size:clamp(25px,3vw,30px);margin:18px 0 0}
+.section-sub{text-align:center;color:var(--muted);margin:0 0 12px;font-size:15px}
+.stars-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.star-card{min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;border:1px solid var(--line);border-radius:17px;background:#fffdf8;box-shadow:0 4px 0 var(--shadow)}
+.star-emblem{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:43px;line-height:1;border:1px solid #d9b65f;background:#fff4d4;color:#d8a13a}
+.star-card.locked .star-emblem{border-color:#d9d3c8;background:#efede7;color:#b9b3a8;filter:grayscale(1)}
+.star-card h3{font-size:18px;color:var(--wine);margin:3px 0 0}
+.star-card p{font-size:14px;color:var(--olive);margin:0}
+.star-card.locked p{color:#94897b}
+.certificate-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+.certificate{min-height:258px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:15px 18px 13px;border:1px solid var(--line);border-radius:18px;background:#fffdf8;box-shadow:0 4px 0 var(--shadow)}
+.cert-kicker{color:#8c7967;font-size:13px}
+.certificate h3{margin:2px 0 4px;color:var(--wine);font-size:20px;line-height:1.35}
+.certificate.locked h3{color:#77685a}
+.cert-art{width:138px;height:98px;display:grid;place-items:center;position:relative;margin:2px auto 6px}
+.cert-paper{width:128px;height:88px;border:2px solid #c9b99f;border-radius:9px;background:#f8f5ed;box-shadow:inset 0 0 0 5px #f8f5ed,inset 0 0 0 6px #c9b99f;display:grid;align-content:center;gap:7px;padding:15px}
+.cert-paper i{height:2px;background:#c7b89f;width:78%;margin:auto}
+.cert-paper i:nth-child(2){width:62%}
+.cert-paper i:nth-child(3){width:70%}
+.cert-medal{position:absolute;bottom:-2px;left:calc(50% - 15px);width:30px;height:34px;color:#aaa18f;font-size:33px;line-height:1;text-shadow:0 2px #fff}
+.certificate.earned .cert-paper{background:#fff8e6;border-color:var(--gold)}
+.certificate.earned .cert-medal{color:var(--gold)}
+.cert-status{font-size:13px;color:#8b7968;margin:0 0 7px}
+.cert-progress{width:100%;height:6px;background:#e7dfd0;border-radius:99px;overflow:hidden;margin:0 0 9px}
+.cert-progress span{display:block;width:0;height:100%;background:var(--olive)}
+.cert-button{width:100%;min-height:44px;border:1px solid #e0d3be;border-radius:12px;background:#eee9df;color:#9c8e7c;cursor:not-allowed}
+.cert-button.ready{border:0;background:linear-gradient(180deg,var(--wine2),var(--wine));color:white;box-shadow:0 2px 0 #551326;cursor:pointer}
+.footnote{text-align:center;color:#8b7968;font-size:14px;margin:14px 0 20px}
+.home-button{display:flex;align-items:center;justify-content:center;gap:8px;width:min(240px,100%);min-height:48px;margin:0 auto 30px;border-radius:13px;background:linear-gradient(180deg,var(--wine2),var(--wine));color:white;text-decoration:none;box-shadow:0 3px 0 #551326}
+.footer-pattern{height:9px;border-radius:2px;background:repeating-linear-gradient(135deg,#fff0d0 0 4px,#7c1c39 4px 8px,#7c1c39 8px 12px);border:1px solid #8a2946}
+[hidden]{display:none!important}
+@media(max-width:720px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:8px 12px}.nav{order:3;width:100%;justify-content:center;gap:clamp(12px,6vw,28px);padding:8px 10px}.nav a{font-size:13px}.brand{font-size:16px}.pill{min-height:38px;min-width:38px}.summary{grid-template-columns:1fr}.chest{max-height:190px;max-width:360px;margin:auto}.stats{gap:8px}.stat{min-height:78px}.certificate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.certificate{padding:12px}.certificate h3{font-size:17px}}
+@media(max-width:480px){main{width:calc(100% - 22px);margin-top:14px}.page-title{margin:6px auto 12px}.branch{font-size:25px}.summary{padding:12px;border-radius:17px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:11px}.stat strong{font-size:23px}.stars-grid{gap:10px}.star-card{min-height:116px}.star-emblem{width:54px;height:54px;font-size:37px}.star-card h3{font-size:15px}.star-card p{font-size:12px}.certificate-grid{grid-template-columns:1fr}.certificate{min-height:240px}.cert-art{height:88px}.nav a{font-size:12px}}
+@media print{body{background:#fff}.topbar,main>*:not(#print-certificate),#print-certificate~*{display:none!important}#print-certificate{display:block!important;padding:30mm 18mm;text-align:center;color:#4b342c;border:8px double #c79a45;min-height:240mm}#print-certificate h1{font-size:34pt;color:#811d3b}#print-certificate p{font-size:18pt}#print-certificate .seal{font-size:52pt;color:#d7a13b}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="رحلة التكنولوجيا - الرئيسية"><span class="brand-mark" aria-hidden="true">⌛</span><span>رحلة التكنولوجيا</span></a>
+  <nav class="nav" aria-label="التنقل الرئيسي"><a href="index.html">الرئيسية</a><a href="index.html#village">خريطة الوحدات</a><a href="index.html#about">عن المشروع</a></nav>
+  <div class="top-actions"><a class="pill star-count" href="#stars" aria-label="إجمالي النجوم"><span id="header-star-count">٠</span> <span aria-hidden="true">✦</span></a><a class="pill trophy" href="achievements.html" aria-label="إنجازاتي" title="إنجازاتي">♜</a></div>
+</header>
+<main>
+  <h1 class="page-title"><span class="branch" aria-hidden="true">❧</span>إنجازاتي<span class="branch" aria-hidden="true">❧</span></h1>
+  <div class="decor" aria-hidden="true"><span>✦</span></div>
+  <section class="summary" aria-labelledby="summary-title">
+    <svg class="chest" viewBox="0 0 420 285" role="img" aria-label="صندوق خشبي للنجوم والإنجازات">
+      <defs><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#a7652f"/><stop offset="1" stop-color="#5c2d1c"/></linearGradient><linearGradient id="lid" x2="0" y2="1"><stop stop-color="#bd8544"/><stop offset="1" stop-color="#75401f"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <circle cx="210" cy="85" r="52" fill="#f8d98a" opacity=".35" filter="url(#glow)"/>
+      <path d="M45 125 Q65 40 210 38 Q355 40 375 125 L350 150 L70 150Z" fill="url(#lid)" stroke="#60341f" stroke-width="8"/>
+      <path d="M64 120 Q210 70 356 120" fill="none" stroke="#e4b86e" stroke-width="8"/>
+      <path d="M95 82L112 62L128 86L145 62L161 84L178 61L194 84L210 61L226 84L243 62L260 85L277 62L294 85L311 65L328 91" fill="none" stroke="#e9c27d" stroke-width="5"/>
+      <rect x="50" y="128" width="320" height="115" rx="16" fill="url(#wood)" stroke="#60341f" stroke-width="8"/>
+      <path d="M65 150H355M65 220H355" stroke="#d49a52" stroke-width="4" opacity=".8"/>
+      <path d="M92 135V238M328 135V238" stroke="#e0b46c" stroke-width="8"/>
+      <rect x="190" y="133" width="40" height="76" rx="8" fill="#d6a14b" stroke="#62351f" stroke-width="5"/>
+      <path d="M210 145L220 164L241 167L226 182L230 204L210 194L190 204L194 182L179 167L200 164Z" fill="#fff0b8" stroke="#70401f" stroke-width="4"/>
+      <g fill="#f7d879" stroke="#75401f" stroke-width="4"><circle cx="135" cy="121" r="23"/><circle cx="210" cy="105" r="25"/><circle cx="285" cy="121" r="23"/></g>
+      <g fill="#8b2440"><path d="M135 103L141 115L154 121L141 127L135 140L129 127L116 121L129 115Z"/><path d="M210 85L217 100L232 105L217 112L210 127L203 112L188 105L203 100Z"/><path d="M285 103L291 115L304 121L291 127L285 140L279 127L266 121L279 115Z"/></g>
+      <path d="M65 240Q105 258 145 240M275 240Q315 258 355 240" fill="none" stroke="#e3bd7c" stroke-width="5"/>
+      <path d="M30 245Q65 220 85 262Q48 265 30 245M335 260Q370 222 397 244Q377 276 335 260" fill="#6b7e43"/>
+      <path d="M44 253L75 242M350 259L383 246" stroke="#d8e0bd" stroke-width="3"/>
+    </svg>
+    <div class="summary-copy">
+      <h2 id="summary-title">كل نجمة تحكي قصة إنجاز!</h2>
+      <p>تابع نجومك وشهاداتك في رحلتك مع لين ويزن.</p>
+      <div class="stats">
+        <div class="stat"><strong id="unit-progress">٠ من ١</strong><span>وحدات مكتملة</span></div>
+        <div class="stat"><strong id="certificate-count">٠</strong><span>شهادة مكتسبة</span></div>
+        <div class="stat"><strong class="gold" id="star-total">٠ ✦</strong><span>نجوم مكتسبة</span></div>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="stars-title">
+    <h2 class="section-title" id="stars-title">نجومي</h2>
+    <p class="section-sub">الوحدة الأولى · نفكّر بالتكنولوجيا</p>
+    <div class="stars-grid">
+      <article class="star-card locked" id="star-lesson-one"><div class="star-emblem" aria-hidden="true">✹</div><h3>التكنولوجيا من حولنا</h3><p>لم تُكتسب بعد</p></article>
+      <article class="star-card locked" id="star-lesson-two"><div class="star-emblem" aria-hidden="true">✹</div><h3>تكنولوجيا الاتصال</h3><p>لم تُكتسب بعد</p></article>
+    </div>
+  </section>
+  <section aria-labelledby="certificates-title">
+    <h2 class="section-title" id="certificates-title">شهاداتي</h2>
+    <p class="section-sub">أكمل دروس كل وحدة وتحدّيها لتحصل على شهادتها.</p>
+    <div class="certificate-grid">
+      <article class="certificate locked" id="certificate-unit-one">
+        <span class="cert-kicker">الوحدة الأولى</span><h3>نفكّر بالتكنولوجيا</h3>
+        <div class="cert-art" aria-hidden="true"><div class="cert-paper"><i></i><i></i><i></i></div><span class="cert-medal">✦</span></div>
+        <p class="cert-status" id="unit-one-cert-status">الشهادة مقفلة · تحدّي الوحدة غير متاح بعد</p>
+        <div class="cert-progress" aria-hidden="true"><span id="unit-one-progress"></span></div>
+        <button class="cert-button" id="unit-one-cert-button" type="button" disabled>الشهادة مقفلة　♙</button>
+      </article>
+    </div>
+    <p class="footnote">تُفتح الشهادة بعد إكمال الدرسين واجتياز تحدّي الوحدة. لا تُحتسب أي شهادة قبل استيفاء الشروط.</p>
+  </section>
+  <a class="home-button" href="index.html">← العودة إلى الصفحة الرئيسية</a>
+  <div class="footer-pattern" aria-hidden="true"></div>
+  <section id="print-certificate" hidden><div class="seal">✦</div><h1>شهادة إنجاز</h1><p>تشهد رحلة التكنولوجيا بأن الطالب / الطالبة</p><h2>أكمل الوحدة الأولى: نفكّر بالتكنولوجيا</h2><p>واجتاز تحدّي الوحدة بنجاح.</p><p id="certificate-date"></p><div class="seal">✹</div></section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const KEY='technology-grade5:achievements:v1';
+  const LESSONS=[
+    {id:'lesson-one-final-assessment',card:'star-lesson-one'},
+    {id:'lesson-two-book-delivery',card:'star-lesson-two'}
+  ];
+  const UNIT_CHALLENGE='unit-one-challenge';
+  const $=id=>document.getElementById(id);
+  const arabic=n=>new Intl.NumberFormat('ar').format(n);
+  function readRecord(){
+    try{
+      const value=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
+      return {stars:Math.max(0,Number(value.stars)||0),completed:Array.isArray(value.completed)?value.completed:[],items:Array.isArray(value.items)?value.items:[]};
+    }catch{return {stars:0,completed:[],items:[]};}
+  }
+  function hasAward(record,id){
+    return record.completed.includes(id)||record.items.some(item=>item&&item.id===id);
+  }
+  function render(){
+    const record=readRecord();
+    const earned=LESSONS.filter(item=>hasAward(record,item.id)).length;
+    const certificateEarned=earned===2&&hasAward(record,UNIT_CHALLENGE);
+    // Use the stored total from the existing achievement ledger, never invent rewards.
+    $('header-star-count').textContent=arabic(record.stars);
+    $('star-total').textContent=arabic(record.stars)+' ✦';
+    $('certificate-count').textContent=arabic(certificateEarned?1:0);
+    $('unit-progress').textContent=arabic(certificateEarned?1:0)+' من ١';
+    for(const item of LESSONS){
+      const card=$(item.card),isEarned=hasAward(record,item.id);
+      card.classList.toggle('locked',!isEarned);
+      card.querySelector('p').textContent=isEarned?'✓ مكتسبة':'لم تُكتسب بعد';
+      card.setAttribute('aria-label',card.querySelector('h3').textContent+(isEarned?'، نجمة مكتسبة':'، النجمة غير مكتسبة'));
+    }
+    const certificate=$('certificate-unit-one'),button=$('unit-one-cert-button');
+    certificate.classList.toggle('earned',certificateEarned);
+    $('unit-one-cert-status').textContent=certificateEarned?'✓ اكتملت الوحدة واجتاز الطالب التحدّي':'الشهادة مقفلة · '+(earned<2?'أكمل الدرسين أولًا':'تحدّي الوحدة غير متاح بعد');
+    $('unit-one-progress').style.width=certificateEarned?'100%':(earned/2*70)+'%';
+    button.disabled=!certificateEarned;
+    button.classList.toggle('ready',certificateEarned);
+    button.textContent=certificateEarned?'عرض الشهادة / حفظ PDF':'الشهادة مقفلة　♙';
+    $('print-certificate').hidden=!certificateEarned;
+  }
+  $('unit-one-cert-button').addEventListener('click',()=>{
+    const record=readRecord();
+    if(LESSONS.every(item=>hasAward(record,item.id))&&hasAward(record,UNIT_CHALLENGE)){
+      $('certificate-date').textContent='تاريخ الاستحقاق: '+new Intl.DateTimeFormat('ar',{dateStyle:'long'}).format(new Date());
+      $('print-certificate').hidden=false;
+      window.print();
+    }
+  });
+  window.addEventListener('storage',event=>{if(event.key===KEY)render();});
+  window.addEventListener('pageshow',render);
+  window.addEventListener('focus',render);
+  render();
+})();
+</script>
+</body>
+</html>
