@@ -1,12 +1,11 @@
 (() => {
 'use strict';
-const KEY='technology-grade5:preferences:v1';
-const DEFAULTS={soundEnabled:true,volume:0.8,fontSize:'normal',highContrast:false,reduceMotion:false,large:false,reduce:false};
-const clamp=(n,min,max)=>Math.min(max,Math.max(min,Number(n)));
-function read(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};const fontSize=['normal','large','xlarge'].includes(saved.fontSize)?saved.fontSize:(saved.large?'large':'normal');return {...DEFAULTS,...saved,fontSize,volume:clamp(saved.volume??0.8,0,1),soundEnabled:saved.soundEnabled!==false,highContrast:!!saved.highContrast,reduceMotion:!!(saved.reduceMotion??saved.reduce)};}catch{return {...DEFAULTS};}}
-let prefs=read();const root=document.documentElement;const $=id=>document.getElementById(id);
-const style=document.createElement('style');style.id='technology-grade5-accessibility-styles';
-style.textContent=[
+const PREF_KEY='technology-grade5:preferences:v1',PROGRESS_KEY='technology-grade5:achievements:v1';
+const DEFAULTS={soundEnabled:true,volume:0.8,fontSize:'normal',highContrast:false,reduceMotion:false};
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number(v)));
+function readPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}')||{};return {...DEFAULTS,...p,fontSize:['normal','large','xlarge'].includes(p.fontSize)?p.fontSize:(p.large?'large':'normal'),volume:clamp(p.volume??.8,0,1),soundEnabled:p.soundEnabled!==false,highContrast:!!p.highContrast,reduceMotion:!!(p.reduceMotion??p.reduce)};}catch{return {...DEFAULTS};}}
+let prefs=readPrefs();const enhancedDocs=new WeakSet(),observedDocs=new WeakSet(),audioContexts=new Set();
+function cssText(){return [
 ':root[data-font-size="large"]{font-size:18px!important}',
 ':root[data-font-size="xlarge"]{font-size:20px!important}',
 ':root[data-high-contrast] body{background:#fff!important;color:#111!important}',
@@ -15,7 +14,6 @@ style.textContent=[
 ':root[data-high-contrast] body a{color:#00008b!important;text-decoration:underline!important}',
 ':root[data-high-contrast] body button{background:#111!important;color:#fff!important;border:2px solid #111!important}',
 ':root[data-high-contrast] body :is(input,select,textarea){background:#fff!important;color:#111!important;border:2px solid #111!important}',
-':root[data-high-contrast] body :is(.vr-pref-ic,.rf-avatar){background:#fff!important;color:#111!important;border:1px solid #111!important}',
 ':root[data-reduced],:root[data-reduced] *,:root[data-reduced] *::before,:root[data-reduced] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}',
 '#settings{max-height:min(86vh,720px);display:flex;flex-direction:column}',
 '#settings .preferences{overflow-y:auto;overscroll-behavior:contain;max-height:calc(86vh - 170px);padding-inline:2px;scrollbar-width:thin}',
@@ -33,25 +31,45 @@ style.textContent=[
 '#settings #restore-defaults{border:1px solid var(--vr-olive);background:var(--vr-olive-wash);color:var(--vr-olive)}',
 '#settings #restart-journey{border:1px solid #9b2d48;background:#fff1f2;color:#751a35}',
 '@media(max-width:520px){#settings{max-height:88vh;padding:18px}#settings .preferences{max-height:calc(88vh - 160px)}#settings input[type="range"]{width:82px}#settings select{max-width:122px}}'
-].join('\n');
-(document.head||root).appendChild(style);
-function applyRoot(target){target.setAttribute('data-font-size',prefs.fontSize);target.toggleAttribute('data-large',prefs.fontSize!=='normal');target.toggleAttribute('data-xlarge',prefs.fontSize==='xlarge');target.toggleAttribute('data-high-contrast',prefs.highContrast);target.toggleAttribute('data-reduced',prefs.reduceMotion);}
-function applyAudio(doc){if(!doc)return;for(const media of doc.querySelectorAll('audio,video')){media.volume=prefs.volume;media.muted=!prefs.soundEnabled;}}
-function applyFrame(frame){try{const doc=frame.contentDocument;if(!doc?.documentElement)return;applyRoot(doc.documentElement);applyAudio(doc);}catch{}}
-function apply(){applyRoot(root);applyAudio(document);document.querySelectorAll('iframe').forEach(applyFrame);const sound=$('sound-enabled'),volume=$('volume-level'),font=$('font-size-level'),contrast=$('high-contrast'),motion=$('reduce-motion');if(sound)sound.checked=prefs.soundEnabled;if(volume){volume.value=String(Math.round(prefs.volume*100));const out=$('volume-value');if(out)out.textContent=volume.value+'%';}if(font)font.value=prefs.fontSize;if(contrast)contrast.checked=prefs.highContrast;if(motion)motion.checked=prefs.reduceMotion;}
-function save(){prefs.large=prefs.fontSize!=='normal';prefs.reduce=prefs.reduceMotion;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}apply();}
+].join('\n');}
+function applyRoot(doc){const r=doc?.documentElement;if(!r)return;r.setAttribute('data-font-size',prefs.fontSize);r.toggleAttribute('data-large',prefs.fontSize!=='normal');r.toggleAttribute('data-xlarge',prefs.fontSize==='xlarge');r.toggleAttribute('data-high-contrast',prefs.highContrast);r.toggleAttribute('data-reduced',prefs.reduceMotion);}
+function applyAudio(doc){if(!doc)return;for(const media of doc.querySelectorAll('audio,video')){try{media.volume=prefs.volume;media.muted=!prefs.soundEnabled;}catch{}}}
+function patchAudioContext(win){try{const C=win.AudioContext||win.webkitAudioContext;if(!C||C.prototype.__grade5VolumePatched)return;const proto=C.prototype,createGain=proto.createGain;Object.defineProperty(proto,'__grade5VolumePatched',{value:true});proto.createGain=function(){const node=createGain.call(this);let master=this.__grade5Master;if(!master){master=createGain.call(this);master.gain.value=prefs.soundEnabled?prefs.volume:0;master.connect(this.destination);Object.defineProperty(this,'__grade5Master',{value:master,writable:true});audioContexts.add(master);}const connect=node.connect.bind(node);node.connect=(destination,...args)=>connect(destination===this.destination?master:destination,...args);return node;};}catch{}}
+function refreshAudioContexts(){for(const master of audioContexts){try{master.gain.setTargetAtTime(prefs.soundEnabled?prefs.volume:0,master.context.currentTime,.02);}catch{try{master.gain.value=prefs.soundEnabled?prefs.volume:0;}catch{}}}}
+function applyDocument(doc,win){if(!doc?.documentElement)return;applyRoot(doc);applyAudio(doc);if(win)patchAudioContext(win);const style=doc.getElementById('technology-grade5-accessibility-styles')||doc.createElement('style');style.id='technology-grade5-accessibility-styles';style.textContent=cssText();if(!style.parentNode)doc.head?.appendChild(style);injectSettings(doc,win);if(!observedDocs.has(doc)){observedDocs.add(doc);const Observer=win?.MutationObserver||MutationObserver;new Observer(records=>{for(const rec of records)for(const node of rec.addedNodes)if(node.nodeType===1){if(node.matches?.('iframe'))bindFrame(node);node.querySelectorAll?.('iframe').forEach(bindFrame);}}).observe(doc.documentElement,{childList:true,subtree:true});doc.addEventListener('click',event=>{if(event.target.closest?.('#btn-sound-toggle')){prefs.soundEnabled=!prefs.soundEnabled;save();}},true);}}
+function applyFrame(frame){try{const doc=frame.contentDocument,win=frame.contentWindow;if(!doc?.documentElement)return;applyDocument(doc,win);applyAudio(doc);doc.querySelectorAll('iframe').forEach(bindFrame);}catch{}}
+function bindFrame(frame){if(frame.dataset.grade5PreferencesBound)return;frame.dataset.grade5PreferencesBound='1';frame.addEventListener('load',()=>applyFrame(frame));applyFrame(frame);}
+function applyEverywhere(){applyDocument(document,window);document.querySelectorAll('iframe').forEach(bindFrame);refreshAudioContexts();}
+function save(){try{localStorage.setItem(PREF_KEY,JSON.stringify({...prefs,large:prefs.fontSize!=='normal',reduce:prefs.reduceMotion}));}catch{}applyEverywhere();window.dispatchEvent(new CustomEvent('technology-grade5:preferences-change',{detail:{...prefs}}));}
 function update(patch){prefs={...prefs,...patch};save();}
-const sound=$('sound-enabled'),volume=$('volume-level'),font=$('font-size-level'),contrast=$('high-contrast'),motion=$('reduce-motion');
-if(sound)sound.addEventListener('change',()=>update({soundEnabled:sound.checked}));
-if(volume)volume.addEventListener('input',()=>{prefs.volume=clamp(volume.value,0,100)/100;const out=$('volume-value');if(out)out.textContent=volume.value+'%';applyAudio(document);document.querySelectorAll('iframe').forEach(applyFrame);try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}});
-if(font)font.addEventListener('change',()=>update({fontSize:font.value}));
-if(contrast)contrast.addEventListener('change',()=>update({highContrast:contrast.checked}));
-if(motion)motion.addEventListener('change',()=>update({reduceMotion:motion.checked}));
-const restore=$('restore-defaults');if(restore)restore.addEventListener('click',()=>{prefs={...DEFAULTS};save();const note=$('settings-status');if(note)note.textContent='تمت استعادة إعدادات العرض والصوت الافتراضية. إنجازاتك محفوظة.';});
-const restart=$('restart-journey');if(restart)restart.addEventListener('click',()=>{if(!window.confirm('هل تريد إعادة بدء الرحلة؟ سيؤدي ذلك إلى حذف التقدم والنجوم والشهادة المحفوظة على هذا الجهاز. لا يمكن التراجع عن هذه الخطوة.'))return;try{localStorage.removeItem('technology-grade5:achievements:v1');}catch{}try{window.top.location.reload();}catch{window.location.reload();}});
-window.addEventListener('storage',event=>{if(event.key===KEY){prefs=read();apply();}});
-const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches?.('iframe')){node.addEventListener('load',()=>applyFrame(node));applyFrame(node);}node.querySelectorAll?.('iframe').forEach(frame=>{frame.addEventListener('load',()=>applyFrame(frame));applyFrame(frame);});}});
-observer.observe(document.documentElement,{childList:true,subtree:true});
-document.querySelectorAll('iframe').forEach(frame=>{frame.addEventListener('load',()=>applyFrame(frame));applyFrame(frame);});
-apply();
+function injectSettings(doc,win){
+ const dialog=doc.getElementById('settings'),box=dialog?.querySelector('.preferences');
+ if(!box||enhancedDocs.has(doc))return;enhancedDocs.add(doc);
+ box.innerHTML=[
+ '<label><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-sound"/></svg></span><span>تشغيل الصوتيات</span><input id="sound-enabled" type="checkbox" role="switch"></label>',
+ '<label class="pref-range-row"><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-sound"/></svg></span><span>مستوى الصوت</span><input id="volume-level" type="range" min="0" max="100" step="5" value="80" aria-label="مستوى الصوت"><output id="volume-value" for="volume-level">80%</output></label>',
+ '<label class="pref-select-row"><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-textsize"/></svg></span><span>حجم الخط</span><select id="font-size-level" aria-label="حجم الخط"><option value="normal">عادي</option><option value="large">كبير</option><option value="xlarge">كبير جدًا</option></select></label>',
+ '<label><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-palette"/></svg></span><span>التباين العالي</span><input id="high-contrast" type="checkbox" role="switch"></label>',
+ '<label><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-motion"/></svg></span><span>تقليل الحركة</span><input id="reduce-motion" type="checkbox" role="switch"></label>',
+ '<div class="pref-section-title">الأدلة والمساعدة</div>',
+ '<a class="pref-guide-link" href="docs/user-guide.html" target="_blank" rel="noopener"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-book"/></svg><span>دليل استخدام الموقع</span></a>',
+ '<button class="pref-teacher-link" id="teacher-guide-button" type="button" disabled title="سيُربط عند توفير دليل المعلم"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-school"/></svg><span>دليل المعلم · سيُضاف لاحقًا</span></button>',
+ '<div class="pref-section-title">إدارة الرحلة</div>',
+ '<div class="settings-actions"><button id="restore-defaults" type="button">استعادة الإعدادات الافتراضية</button><button id="restart-journey" type="button">إعادة بدء الرحلة وحذف التقدم</button></div>',
+ '<p id="settings-status" role="status" aria-live="polite" style="margin:0;text-align:center;font-size:.82rem;color:var(--vr-muted)"></p>'
+ ].join('');
+ const $=id=>doc.getElementById(id),sound=$('sound-enabled'),volume=$('volume-level'),font=$('font-size-level'),contrast=$('high-contrast'),motion=$('reduce-motion');
+ function sync(){sound.checked=prefs.soundEnabled;volume.value=String(Math.round(prefs.volume*100));$('volume-value').textContent=volume.value+'%';font.value=prefs.fontSize;contrast.checked=prefs.highContrast;motion.checked=prefs.reduceMotion;}
+ sound.addEventListener('change',()=>update({soundEnabled:sound.checked}));
+ volume.addEventListener('input',()=>{prefs.volume=clamp(volume.value,0,100)/100;$('volume-value').textContent=volume.value+'%';try{localStorage.setItem(PREF_KEY,JSON.stringify({...prefs,large:prefs.fontSize!=='normal',reduce:prefs.reduceMotion}));}catch{}applyEverywhere();refreshAudioContexts();});
+ font.addEventListener('change',()=>update({fontSize:font.value}));
+ contrast.addEventListener('change',()=>update({highContrast:contrast.checked}));
+ motion.addEventListener('change',()=>update({reduceMotion:motion.checked}));
+ $('restore-defaults').addEventListener('click',()=>{prefs={...DEFAULTS};save();$('settings-status').textContent='تمت استعادة الإعدادات الافتراضية. إنجازاتك محفوظة.';});
+ $('restart-journey').addEventListener('click',()=>{if(!(win||window).confirm('هل تريد إعادة بدء الرحلة؟ سيُحذف التقدم والنجوم والشهادة المحفوظة على هذا الجهاز. لا يمكن التراجع عن هذه الخطوة.'))return;try{localStorage.removeItem(PROGRESS_KEY);}catch{}try{(win||window).top.location.reload();}catch{(win||window).location.reload();}});
+ sync();
+}
+window.addEventListener('storage',event=>{if(event.key===PREF_KEY){prefs=readPrefs();applyEverywhere();}});
+window.addEventListener('technology-grade5:preferences-change',()=>{prefs=readPrefs();applyEverywhere();});
+applyEverywhere();
 })();
