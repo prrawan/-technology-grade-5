@@ -569,7 +569,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         }
         root.querySelector('#btn-back-unit')?.addEventListener('click',()=>{page.location.hash='#unit-one';});
         updateAwards();
-        if(awarded){requestAnimationFrame(flyStar);finalSay(['l2-final-star-earned']);}
+        if(awarded)requestAnimationFrame(flyStar);
         finalSection?.scrollIntoView({behavior:page.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
       }
       updateAwards();
