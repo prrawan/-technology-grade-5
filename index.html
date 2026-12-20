@@ -233,6 +233,63 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     document.addEventListener('visibilitychange',() => {if(document.hidden) reset()});
     route();
   }
+  function setupChallengeEntry(page) {
+    const d=page.document, unit=d.querySelector('[data-view="unit"]'), lessons=unit?.querySelector('.lessons');
+    if(!unit||!lessons||unit.dataset.challengeEntryBound==='true')return;
+    unit.dataset.challengeEntryBound='true';
+    const style=d.createElement('style');
+    style.textContent='.unit-challenge-entry{margin:18px auto 4px;padding:18px;border:1.5px solid #657542;border-radius:20px;background:linear-gradient(120deg,#fffaf0,#f3eddb);text-align:center;box-shadow:0 4px 0 #d9cbb3}.unit-challenge-entry h3{margin:0 0 5px;color:#751a35;font-size:clamp(20px,2.4vw,27px)}.unit-challenge-entry p{margin:4px auto 12px;color:#66513f;font-weight:700}.unit-challenge-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 24px;border-radius:14px;background:linear-gradient(180deg,#922b49,#751a35);color:#fff;text-decoration:none;font-weight:800}.unit-challenge-entry a[aria-disabled=true]{background:#d8d0c2;color:#786e60;pointer-events:auto}.unit-challenge-entry small{display:block;margin-top:8px;color:#657542}';
+    d.head.appendChild(style);
+    const entry=d.createElement('section');
+    entry.className='unit-challenge-entry';
+    entry.innerHTML='<h3>تحدّي الوحدة الأولى · مهمّة في القرية</h3><p>ساعد لين ويزن في تنظيم معرض التكنولوجيا، وأكمل أربع مهمات لتفتح شهادة الوحدة.</p><a href="challenge.html" aria-disabled="true">التحدّي مقفل حتى إكمال الدرسين</a><small role="status">اكتسب نجمتَي الدرسين لفتح التحدّي.</small>';
+    lessons.parentElement.appendChild(entry);
+    const link=entry.querySelector('a'),status=entry.querySelector('small');
+    const url=new URL('challenge.html',page.location.href).href;
+    function render(){
+      let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
+      const completed=Array.isArray(record.completed)?record.completed:[];
+      const items=Array.isArray(record.items)?record.items:[];
+      const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
+      const unlocked=earned('lesson-one-final-assessment')&&earned('lesson-two-book-delivery');
+      link.href=url;
+      link.setAttribute('aria-disabled',String(!unlocked));
+      link.textContent=unlocked?'ابدأ تحدّي الوحدة ←':'التحدّي مقفل حتى إكمال الدرسين';
+      status.textContent=unlocked?'نجمتا الدرسين مكتسبتان · يمكنك بدء المهمات الأربع.':'اكتسب نجمتَي الدرسين لفتح التحدّي.';
+    }
+    link.addEventListener('click',event=>{
+      event.preventDefault();
+      render();
+      if(link.getAttribute('aria-disabled')==='true')return;
+      window.top.location.assign(url);
+    });
+    page.addEventListener('pageshow',render);
+    page.addEventListener('focus',render);
+    page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
+    render();
+  }
+  function setupChallengeFinal(page) {
+    const d=page.document, lesson=d.querySelector('[data-view="communication"]');
+    const root=lesson?.querySelector('#book-final-inline')?.shadowRoot;
+    if(!root||lesson.dataset.challengeFinalBound==='true')return;
+    lesson.dataset.challengeFinalBound='true';
+    function render(){
+      const button=root.querySelector('button[title*="تحدّي الوحدة"]');
+      if(!button)return;
+      let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
+      const completed=Array.isArray(record.completed)?record.completed:[];
+      const items=Array.isArray(record.items)?record.items:[];
+      const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
+      const unlocked=earned('lesson-one-final-assessment')&&earned('lesson-two-book-delivery');
+      button.disabled=!unlocked;
+      button.textContent=unlocked?'انتقل إلى تحدّي الوحدة ←':'أكمل الدرس الأول لاكتساب النجمتين';
+      button.title=unlocked?'ابدأ تحدّي الوحدة الأولى':'تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين';
+      button.onclick=unlocked?()=>window.top.location.assign(new URL('challenge.html',window.top.location.href).href):null;
+    }
+    new MutationObserver(render).observe(root,{childList:true,subtree:true});
+    page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
+    render();
+  }
   function setupLesson1(page) {
     const d = page.document, lesson = d.querySelector('.first-lesson[data-view="lesson"]');
     if (!lesson || lesson.querySelector('.l1-listen')) return;
@@ -704,6 +761,8 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       setupUnit(page);
       setupLesson1(page);
       setupLesson2(page);
+      setupChallengeEntry(page);
+      setupChallengeFinal(page);
       function syncAddress() {
         history.replaceState(null, '', location.pathname + location.search + page.location.hash);
         document.title = page.document.title;
