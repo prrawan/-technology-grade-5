@@ -30,7 +30,7 @@ function cssText(){return [
 '#settings .settings-actions button{min-height:43px;border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer}',
 '#settings #restore-defaults{border:1px solid var(--vr-olive);background:var(--vr-olive-wash);color:var(--vr-olive)}',
 '#settings #restart-journey{border:1px solid #9b2d48;background:#fff1f2;color:#751a35}',
-'@media(max-width:520px){#settings{max-height:88vh;padding:18px}#settings .preferences{max-height:calc(88vh - 160px)}#settings input[type="range"]{width:82px}#settings select{max-width:122px}}'
+'@media(max-width:520px){#settings{max-height:88vh}#settings .preferences{max-height:calc(88vh - 160px)}#settings input[type="range"]{width:82px}#settings select{max-width:122px}}'
 ].join('\n');}
 function applyRoot(doc){const r=doc?.documentElement;if(!r)return;r.setAttribute('data-font-size',prefs.fontSize);r.toggleAttribute('data-large',prefs.fontSize!=='normal');r.toggleAttribute('data-xlarge',prefs.fontSize==='xlarge');r.toggleAttribute('data-high-contrast',prefs.highContrast);r.toggleAttribute('data-reduced',prefs.reduceMotion);}
 function applyAudio(doc){if(!doc)return;for(const media of doc.querySelectorAll('audio,video')){try{media.volume=prefs.volume;media.muted=!prefs.soundEnabled;}catch{}}}
