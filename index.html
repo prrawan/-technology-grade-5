@@ -353,6 +353,50 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     });
     $('#evolution-video')?.addEventListener('play', reset);
     const olive = $('#olive-lesson-frame'), test = $('#lesson-assessment-frame');
+    function readAwards() {
+      try {
+        const v = JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1') || '{}');
+        return {stars:Math.max(0,Number(v.stars)||0),completed:Array.isArray(v.completed)?v.completed:[],items:Array.isArray(v.items)?v.items:[]};
+      } catch { return {stars:0,completed:[],items:[]}; }
+    }
+    function updateAwards() {
+      const record=readAwards(), count=new Intl.NumberFormat('ar').format(record.stars);
+      const badge=d.querySelector('.tool.stars'), number=badge?.querySelector('span');
+      if(number) number.textContent=count;
+      badge?.setAttribute('aria-label','نجومي، '+count);
+      const summary=d.querySelector('#achievements p');
+      if(summary) summary.textContent=record.items.length
+        ? 'إنجازاتك المحفوظة: '+record.items.map(x=>x.title).join('، ')+'. مجموع نجومك: '+count+'.'
+        : 'لم تحصل على نجوم بعد. أكمل الأنشطة والتقويمات لتحصل على إنجازاتك.';
+    }
+    function awardLessonOne() {
+      const record=readAwards(), id='lesson-one-final-assessment';
+      if(record.completed.includes(id)) { updateAwards(); return; }
+      record.stars+=1;
+      record.completed.push(id);
+      record.items.push({id,title:'نجمة الدرس الأول · التكنولوجيا في كل زمان',earnedAt:new Date().toISOString()});
+      try { page.localStorage.setItem('technology-grade5:achievements:v1',JSON.stringify(record)); }
+      catch(error) { console.warn('تعذّر حفظ إنجاز نجمة الدرس الأول.',error); }
+      updateAwards();
+      const toast=d.createElement('div');
+      toast.className='lesson-one-star-toast';
+      toast.setAttribute('role','status');
+      toast.textContent='لقد حصلت على نجمة جديدة!';
+      toast.style.cssText='position:fixed;z-index:99999;top:14px;left:50%;transform:translateX(-50%);padding:9px 18px;border:1px solid #d9bd78;border-radius:999px;background:#fff8e8;color:#75451c;font:700 16px Tahoma,Arial,sans-serif;box-shadow:0 5px 18px #44261825;pointer-events:none';
+      d.body.appendChild(toast);
+      const target=d.querySelector('.tool.stars'), a=test?.getBoundingClientRect(), b=target?.getBoundingClientRect();
+      if(a&&b&&!page.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const star=d.createElement('span');
+        star.textContent='✦';
+        star.style.cssText='position:fixed;z-index:100000;pointer-events:none;color:#d9a32c;font-size:36px;filter:drop-shadow(0 3px 5px #9b6a2444);transition:transform .85s cubic-bezier(.2,.75,.25,1),opacity .85s';
+        star.style.left=(a.left+a.width/2-18)+'px';
+        star.style.top=(a.top+a.height/2-18)+'px';
+        d.body.appendChild(star);
+        requestAnimationFrame(()=>{star.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.35) rotate(180deg)';star.style.opacity='.15';});
+        star.addEventListener('transitionend',()=>star.remove(),{once:true});
+      }
+      setTimeout(()=>toast.remove(),3200);
+    }
     page.addEventListener('message', e => {
       const data = e.data || {};
       if (olive && e.source === olive.contentWindow && data.kind === 'olive-voice') {
@@ -363,7 +407,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         played.add(parts.find(p => p[0].contains(test)));
         if (data.event === 'correct') say([praise++ % 2 ? 'feedback-continue' : 'feedback-excellent']);
         else if (data.event === 'wrong') say(['feedback-retry']);
-        else if (data.event === 'finale') say(['l1-assessment-complete']);
+        else if (data.event === 'finale') { say(['l1-assessment-complete']); awardLessonOne(); }
       }
     });
     new MutationObserver(() => {
@@ -554,7 +598,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
           </section>`;
         root.querySelector('.app-shell')?.classList.add('final-state');
         for(const child of lesson.children){if(!child.matches('.return,h1,.signal-game'))child.hidden=true;}
-        const finalSection=lesson.querySelector('.signal-game');
+        const finalSection=root.host.closest('.signal-game');
         if(finalSection)for(const child of finalSection.children){if(child.id!=='book-final-inline'&&child.tagName!=='TEMPLATE'&&child.tagName!=='SCRIPT')child.hidden=true;}
         const heading=lesson.querySelector('h1');if(heading)heading.textContent='ختام الدرس الثاني · تكنولوجيا الاتصال';
         const slot=root.querySelector('#replay-slot');
@@ -570,7 +614,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         root.querySelector('#btn-back-unit')?.addEventListener('click',()=>{page.location.hash='#unit-one';});
         updateAwards();
         if(awarded)requestAnimationFrame(flyStar);
-        finalSection?.scrollIntoView({behavior:page.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        if(finalSection){finalSection.scrollIntoView({behavior:'instant',block:'start'});requestAnimationFrame(()=>page.scrollTo({top:finalSection.getBoundingClientRect().top+page.scrollY,behavior:'instant'}));}
       }
       updateAwards();
       root.addEventListener('click',e=>{
