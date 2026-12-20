@@ -265,6 +265,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     });
     page.addEventListener('pageshow',render);
     page.addEventListener('focus',render);
+    page.addEventListener('hashchange',render);
     page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
     render();
   }
