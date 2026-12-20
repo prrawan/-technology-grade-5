@@ -569,7 +569,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         }
         root.querySelector('#btn-back-unit')?.addEventListener('click',()=>{page.location.hash='#unit-one';});
         updateAwards();
-        if(awarded)requestAnimationFrame(flyStar);
+        if(awarded){requestAnimationFrame(flyStar);finalSay(['l2-final-star-earned']);}
         finalSection?.scrollIntoView({behavior:page.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
       }
       updateAwards();
@@ -579,7 +579,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         if(b.id==='btn-to-step2')finalSay(['l2-final-compose']);
         else if(b.id==='btn-to-step3')finalSay(['l2-final-leen-moved','l2-final-network']);
         else if(b.id==='btn-to-step4')finalSay(['l2-final-understanding']);
-        else if(b.id==='btn-to-summary'){finalSay(['l2-final-delivered','l2-final-complete','l2-final-star-earned']);setTimeout(showCompletion,0);}
+        else if(b.id==='btn-to-summary'){finalSay(['l2-final-delivered','l2-final-complete']);setTimeout(showCompletion,0);}
         else if(b.id==='btn-restart-top'||b.id==='btn-replay-all')finalSay(['l2-final-leen-request','l2-final-person']);
         else if(b.id==='hs-salma')finalSay(['feedback-excellent']);
         else if(b.id==='hs-leen'||b.id==='hs-yazan')finalSay(['feedback-retry']);
