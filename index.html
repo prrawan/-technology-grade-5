@@ -558,7 +558,15 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         if(finalSection)for(const child of finalSection.children){if(child.id!=='book-final-inline'&&child.tagName!=='TEMPLATE'&&child.tagName!=='SCRIPT')child.hidden=true;}
         const heading=lesson.querySelector('h1');if(heading)heading.textContent='ختام الدرس الثاني · تكنولوجيا الاتصال';
         const slot=root.querySelector('#replay-slot');
-        if(restart){restart.textContent='أعد اللعبة';restart.className='btn-secondary';restart.removeAttribute('id');slot?.replaceWith(restart);}
+        if(restart){
+          restart.addEventListener('click',()=>{
+            root.querySelector('.app-shell')?.classList.remove('final-state');
+            for(const child of lesson.children)child.hidden=false;
+            if(finalSection)for(const child of finalSection.children)child.hidden=false;
+            if(heading)heading.textContent='تكنولوجيا الاتصال';
+          });
+          restart.textContent='أعد اللعبة';restart.className='btn-secondary';restart.removeAttribute('id');slot?.replaceWith(restart);
+        }
         root.querySelector('#btn-back-unit')?.addEventListener('click',()=>{page.location.hash='#unit-one';});
         updateAwards();
         if(awarded)requestAnimationFrame(flyStar);
