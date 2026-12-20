@@ -64,7 +64,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
 .cert-progress{width:100%;height:6px;background:#e7dfd0;border-radius:99px;overflow:hidden;margin:0 0 9px}
 .cert-progress span{display:block;width:0;height:100%;background:var(--olive)}
 .cert-button{width:100%;min-height:44px;border:1px solid #e0d3be;border-radius:12px;background:#eee9df;color:#9c8e7c;cursor:not-allowed}
-.cert-button.ready{border:0;background:linear-gradient(180deg,var(--wine2),var(--wine));color:white;box-shadow:0 2px 0 #551326;cursor:pointer}
+.cert-button.ready{border:0;background:linear-gradient(180deg,var(--wine2),var(--wine));color:white;box-shadow:0 2px 0 #551326;cursor:pointer}.achievement-name-label{display:block;margin:2px auto 4px;color:var(--olive);font-size:13px}.achievement-name-input{width:100%;min-height:40px;margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fffaf0;color:var(--wine);font:inherit;text-align:center}.achievement-name-input:focus{outline:2px solid var(--gold);outline-offset:2px}
 .footnote{text-align:center;color:#8b7968;font-size:14px;margin:14px 0 20px}
 .home-button{display:flex;align-items:center;justify-content:center;gap:8px;width:min(240px,100%);min-height:48px;margin:0 auto 30px;border-radius:13px;background:linear-gradient(180deg,var(--wine2),var(--wine));color:white;text-decoration:none;box-shadow:0 3px 0 #551326}
 .footer-pattern{height:9px;border-radius:2px;background:repeating-linear-gradient(135deg,#fff0d0 0 4px,#7c1c39 4px 8px,#7c1c39 8px 12px);border:1px solid #8a2946}
@@ -128,6 +128,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
         <div class="cert-art" aria-hidden="true"><div class="cert-paper"><i></i><i></i><i></i></div><span class="cert-medal">✦</span></div>
         <p class="cert-status" id="unit-one-cert-status">الشهادة مقفلة · تحدّي الوحدة غير متاح بعد</p>
         <div class="cert-progress" aria-hidden="true"><span id="unit-one-progress"></span></div>
+        <label class="achievement-name-label" for="achievement-student-name">اسم الطالب للشهادة</label><input class="achievement-name-input" id="achievement-student-name" type="text" maxlength="60" autocomplete="off" placeholder="اكتب اسمك هنا">
         <button class="cert-button" id="unit-one-cert-button" type="button" disabled>الشهادة مقفلة　♙</button>
       </article>
     </div>
@@ -135,7 +136,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
   </section>
   <a class="home-button" href="index.html">← العودة إلى الصفحة الرئيسية</a>
   <div class="footer-pattern" aria-hidden="true"></div>
-  <section id="print-certificate" hidden><div class="seal">✦</div><h1>شهادة إنجاز</h1><p>تشهد رحلة التكنولوجيا بأن الطالب / الطالبة</p><h2>أكمل الوحدة الأولى: نفكّر بالتكنولوجيا</h2><p>واجتاز تحدّي الوحدة بنجاح.</p><p id="certificate-date"></p><div class="seal">✹</div></section>
+  <section id="print-certificate" hidden><div class="seal">✦</div><h1>شهادة إتمام الوحدة الأولى</h1><p>تشهد رحلة التكنولوجيا بأن الطالب / الطالبة</p><h2 id="certificate-student-name"></h2><h2>أتمّ الوحدة الأولى: نفكّر بالتكنولوجيا</h2><p>واجتاز تحدّي الوحدة بنجاح.</p><p id="certificate-date"></p><div class="seal">✹</div></section>
 </main>
 <script>
 (() => {
@@ -151,7 +152,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
   function readRecord(){
     try{
       const value=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
-      return {stars:Math.max(0,Number(value.stars)||0),completed:Array.isArray(value.completed)?value.completed:[],items:Array.isArray(value.items)?value.items:[]};
+      return {...value,stars:Math.max(0,Number(value.stars)||0),completed:Array.isArray(value.completed)?value.completed:[],items:Array.isArray(value.items)?value.items:[],challengeProgress:value.challengeProgress&&typeof value.challengeProgress==='object'?value.challengeProgress:{}};
     }catch{return {stars:0,completed:[],items:[]};}
   }
   function hasAward(record,id){
@@ -176,18 +177,33 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     certificate.classList.toggle('earned',certificateEarned);
     $('unit-one-cert-status').textContent=certificateEarned?'✓ اكتملت الوحدة واجتاز الطالب التحدّي':'الشهادة مقفلة · '+(earned<2?'أكمل الدرسين أولًا':'تحدّي الوحدة غير متاح بعد');
     $('unit-one-progress').style.width=certificateEarned?'100%':(earned/2*70)+'%';
-    button.disabled=!certificateEarned;
-    button.classList.toggle('ready',certificateEarned);
-    button.textContent=certificateEarned?'عرض الشهادة / حفظ PDF':'الشهادة مقفلة　♙';
+    const studentName=typeof record.challengeProgress.studentName==='string'?record.challengeProgress.studentName:'';
+    $('achievement-student-name').value=studentName;
+    button.disabled=!certificateEarned||!studentName.trim();
+    button.classList.toggle('ready',certificateEarned&&Boolean(studentName.trim()));
+    button.textContent=!certificateEarned?'الشهادة مقفلة　♙':studentName.trim()?'عرض الشهادة / حفظ PDF':'اكتب اسمك لعرض الشهادة';
     $('print-certificate').hidden=!certificateEarned;
   }
   $('unit-one-cert-button').addEventListener('click',()=>{
     const record=readRecord();
-    if(LESSONS.every(item=>hasAward(record,item.id))&&hasAward(record,UNIT_CHALLENGE)){
+    const studentName=String(record.challengeProgress.studentName||'').trim();
+    if(LESSONS.every(item=>hasAward(record,item.id))&&hasAward(record,UNIT_CHALLENGE)&&studentName){
+      $('certificate-student-name').textContent=studentName;
       $('certificate-date').textContent='تاريخ الاستحقاق: '+new Intl.DateTimeFormat('ar',{dateStyle:'long'}).format(new Date());
       $('print-certificate').hidden=false;
       window.print();
     }
+  });
+  $('achievement-student-name').addEventListener('input',event=>{
+    let record={};try{record=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
+    record.challengeProgress=record.challengeProgress&&typeof record.challengeProgress==='object'?record.challengeProgress:{};
+    record.challengeProgress.studentName=event.target.value.slice(0,60);
+    localStorage.setItem(KEY,JSON.stringify(record));
+    const earned=LESSONS.every(item=>hasAward(readRecord(),item.id))&&hasAward(readRecord(),UNIT_CHALLENGE);
+    const hasName=Boolean(event.target.value.trim());
+    $('unit-one-cert-button').disabled=!earned||!hasName;
+    $('unit-one-cert-button').classList.toggle('ready',earned&&hasName);
+    $('unit-one-cert-button').textContent=!earned?'الشهادة مقفلة　♙':hasName?'عرض الشهادة / حفظ PDF':'اكتب اسمك لعرض الشهادة';
   });
   window.addEventListener('storage',event=>{if(event.key===KEY)render();});
   window.addEventListener('pageshow',render);
