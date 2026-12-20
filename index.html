@@ -639,6 +639,20 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     d.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')reset();},true);
   }
 
+  function syncAwardCount(page) {
+    try {
+      const record = JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1') || '{}') || {};
+      const count = Math.max(0, Number(record.stars) || 0);
+      const badge = page.document.querySelector('.tool.stars span');
+      if (badge) badge.textContent = new Intl.NumberFormat('ar').format(count);
+    } catch {}
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === 'technology-grade5:achievements:v1' && course.contentWindow?.document) syncAwardCount(course.contentWindow);
+  });
+  window.addEventListener('pageshow', () => {
+    if (course.contentWindow?.document) syncAwardCount(course.contentWindow);
+  });
   function loadCourse() {
     if (course.isConnected) return;
     course.src = 'course-v11.html' + (location.hash || '#main');
@@ -670,6 +684,15 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         return;
       }
       setupHome(page);
+      // The trophy opens the dedicated achievements page, not the legacy modal.
+      page.document.addEventListener('click', event => {
+        const trigger = event.target.closest('button[data-dialog="achievements"]');
+        if (!trigger) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.location.assign(new URL('achievements.html', window.location.href).href);
+      }, true);
+      syncAwardCount(page);
       setupUnit(page);
       setupLesson1(page);
       setupLesson2(page);
