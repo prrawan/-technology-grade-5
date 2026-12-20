@@ -684,6 +684,14 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         return;
       }
       setupHome(page);
+      // Route the in-course About navigation item to the standalone project page.
+      page.document.addEventListener('click', event => {
+        const link = event.target.closest('nav a[href="#about"]');
+        if (!link) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.location.assign(new URL('about.html', window.location.href).href);
+      }, true);
       // The trophy opens the dedicated achievements page, not the legacy modal.
       page.document.addEventListener('click', event => {
         const trigger = event.target.closest('button[data-dialog="achievements"]');
