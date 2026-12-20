@@ -15,8 +15,14 @@ function cssText(){return [
 ':root[data-high-contrast] body button{background:#111!important;color:#fff!important;border:2px solid #111!important}',
 ':root[data-high-contrast] body :is(input,select,textarea){background:#fff!important;color:#111!important;border:2px solid #111!important}',
 ':root[data-reduced],:root[data-reduced] *,:root[data-reduced] *::before,:root[data-reduced] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}',
-'#settings{max-height:min(86vh,720px);display:flex;flex-direction:column}',
-'#settings .preferences{overflow-y:auto;overscroll-behavior:contain;max-height:calc(86vh - 170px);padding-inline:2px;scrollbar-width:thin}',
+'#settings:not([open]){display:none!important}',
+'#settings[open]{display:flex!important;flex-direction:column;position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:min(760px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);min-height:0;overflow:hidden;box-sizing:border-box}',
+'#settings::backdrop{background:rgba(35,25,22,.42);backdrop-filter:blur(2px)}',
+'#settings .dialog-head{flex:0 0 auto}',
+'#settings .preferences{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 2px;scrollbar-width:thin}',
+'#settings form:last-child{flex:0 0 auto;padding-top:8px;background:inherit}',
+'#settings form:last-child .action{min-height:44px}',
+'@media(max-width:600px){#settings[open]{width:calc(100vw - 20px);max-width:calc(100vw - 20px);height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}}',
 '#settings .pref-section-title{margin:5px 3px 0;color:var(--vr-olive);font-size:.92rem;font-weight:900}',
 '#settings .pref-range-row,#settings .pref-select-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:var(--vr-r);background:var(--vr-sand);border:1px solid var(--vr-line);font-weight:700}',
 '#settings .pref-range-row>span:nth-child(2),#settings .pref-select-row>span:nth-child(2){flex:1}',
@@ -30,7 +36,7 @@ function cssText(){return [
 '#settings .settings-actions button{min-height:43px;border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer}',
 '#settings #restore-defaults{border:1px solid var(--vr-olive);background:var(--vr-olive-wash);color:var(--vr-olive)}',
 '#settings #restart-journey{border:1px solid #9b2d48;background:#fff1f2;color:#751a35}',
-'@media(max-width:520px){#settings{max-height:88vh}#settings .preferences{max-height:calc(88vh - 160px)}#settings input[type="range"]{width:82px}#settings select{max-width:122px}}'
+'@media(max-width:520px){#settings input[type="range"]{width:82px}#settings select{max-width:122px}}'
 ].join('\n');}
 function applyRoot(doc){const r=doc?.documentElement;if(!r)return;r.setAttribute('data-font-size',prefs.fontSize);r.toggleAttribute('data-large',prefs.fontSize!=='normal');r.toggleAttribute('data-xlarge',prefs.fontSize==='xlarge');r.toggleAttribute('data-high-contrast',prefs.highContrast);r.toggleAttribute('data-reduced',prefs.reduceMotion);}
 function applyAudio(doc){if(!doc)return;for(const media of doc.querySelectorAll('audio,video')){try{media.volume=prefs.volume;media.muted=!prefs.soundEnabled;}catch{}}}
@@ -61,6 +67,16 @@ function injectSettings(doc,win){
  '<p id="settings-status" role="status" aria-live="polite" style="margin:0;text-align:center;font-size:.82rem;color:var(--vr-muted)"></p>'
  ].join('');
  const $=id=>doc.getElementById(id),sound=$('sound-enabled'),volume=$('volume-level'),font=$('font-size-level'),contrast=$('high-contrast'),motion=$('reduce-motion');
+ const openSettings=event=>{
+   const trigger=event.target.closest?.('[data-dialog="settings"]');
+   if(!trigger||!dialog)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   if(!dialog.open){try{dialog.showModal();}catch(error){console.warn('تعذّر فتح نافذة الإعدادات.',error);}}
+ };
+ doc.addEventListener('click',openSettings,true);
+ dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+ dialog.addEventListener('cancel',()=>{});
+
  function sync(){sound.checked=prefs.soundEnabled;volume.value=String(Math.round(prefs.volume*100));$('volume-value').textContent=volume.value+'%';font.value=prefs.fontSize;contrast.checked=prefs.highContrast;motion.checked=prefs.reduceMotion;}
  sound.addEventListener('change',()=>update({soundEnabled:sound.checked}));
  volume.addEventListener('input',()=>{prefs.volume=clamp(volume.value,0,100)/100;$('volume-value').textContent=volume.value+'%';try{localStorage.setItem(PREF_KEY,JSON.stringify({...prefs,large:prefs.fontSize!=='normal',reduce:prefs.reduceMotion}));}catch{}applyEverywhere();refreshAudioContexts();});
