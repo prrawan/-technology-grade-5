@@ -281,6 +281,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
       const completed=Array.isArray(record.completed)?record.completed:[];
       const items=Array.isArray(record.items)?record.items:[];
+      const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
       const hasLessonOne=earned('lesson-one-final-assessment');
       const hasLessonTwo=earned('lesson-two-book-delivery');
       const unlocked=hasLessonOne&&hasLessonTwo;
@@ -352,7 +353,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     const clip = new page.Audio();
     clip.preload = 'none';
     const played = new Set(), near = new Set();
-    let run = 0, busy = false, owner = null, praise = 0, pending;
+    let run = 0, busy = false, owner = null, praise = 0, pending, settle;
     for (const part of parts) {
       const [box, where, cues] = part;
       const button = d.createElement('button');
@@ -423,7 +424,8 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         const part = parts.find(p => p[0] === entry.target);
         if (entry.isIntersecting) near.add(part); else near.delete(part);
       }
-      follow();
+      clearTimeout(settle);
+      settle = setTimeout(follow, 450);
     }, {rootMargin:'-30% 0px -30% 0px'});
     for (const part of parts) watch.observe(part[0]);
     const fields = ['agriculture','medicine','communication','automation'];
@@ -517,10 +519,10 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     if(!lesson||lesson.querySelector('.l2-listen'))return;
     const $=s=>lesson.querySelector(s);
     const audio=new page.Audio(); audio.preload='none';
-    let token=0,owner=null,busy=false,delay,currentPart=null, visit=false;
+    let token=0,owner=null,busy=false,delay,settle,currentPart=null, visit=false, racePopup=false;
     const watched=[],near=new Set(),played=new Set();
     const isMuted=()=>entered&&quiet;
-    function reset(){++token;clearTimeout(delay);audio.onended=audio.onerror=null;audio.pause();busy=false;currentPart=null;if(owner){owner.textContent=owner.dataset.label;owner.setAttribute('aria-pressed','false');}owner=null;}
+    function reset(){++token;clearTimeout(delay);clearTimeout(settle);audio.onended=audio.onerror=null;audio.pause();busy=false;currentPart=null;if(owner){owner.textContent=owner.dataset.label;owner.setAttribute('aria-pressed','false');}owner=null;}
     function active(){return !lesson.hidden&&!intro.open&&!document.hidden&&!d.hidden;}
     function say(cues,button,manual=false){
       if(!active()||(!manual&&isMuted()))return;
@@ -552,8 +554,9 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       const scene=selector==='#delivery-activity'?anchor:(anchor.closest('section')===lesson?anchor.parentElement:anchor.closest('section'));
       watched.push({anchor,scene:scene||anchor,button:b,cues});
     }
-    function follow(){
-      if(!active()||isMuted())return;
+    function follow(){clearTimeout(settle);settle=setTimeout(settledFollow,450);}
+    function settledFollow(){
+      if(!active()||isMuted()||racePopup)return;
       const mid=page.innerHeight*.55;
       const gap=p=>{const r=p.scene.getBoundingClientRect();return r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));};
       const part=watched.filter(p=>near.has(p)).sort((a,b)=>gap(a)-gap(b))[0];
@@ -600,7 +603,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     const race=$('#delivery-activity');
     if(race){
       page.addEventListener('message',e=>{if(e.source!==race.contentWindow||!active())return;
-        if(e.data?.type==='delivery-popup'&&e.data.open===true)say(['l2-race-compare']);
+        if(e.data?.type==='delivery-popup'){racePopup=e.data.open===true;if(racePopup){if(currentPart&&currentPart.anchor!==race)reset();say(['l2-race-compare']);}}
         else if(e.data?.type==='delivery-voice'){
           const map={result:'l2-race-result',correct:'l2-race-conclusion',wrong:'feedback-retry',reset:'l2-race-prediction'};
           if(map[e.data.cue])say([map[e.data.cue]]);
@@ -690,8 +693,9 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
             <p class="challenge-note" id="challenge-unlock-status" role="status">جارٍ تحديث حالة استحقاق تحدّي الوحدة…</p>
           </section>`;
         root.querySelector('.app-shell')?.classList.add('final-state');
-        for(const child of lesson.children){if(!child.matches('.return,h1,.signal-game'))child.hidden=true;}
         const finalSection=root.host.closest('.signal-game');
+        // Only the closing scene stays: earlier games (gestures, flags, interview) are hidden too.
+        for(const child of lesson.children){if(child!==finalSection&&!child.matches('.return,h1'))child.hidden=true;}
         if(finalSection)for(const child of finalSection.children){if(child.id!=='book-final-inline'&&child.tagName!=='TEMPLATE'&&child.tagName!=='SCRIPT')child.hidden=true;}
         const heading=lesson.querySelector('h1');if(heading)heading.textContent='ختام الدرس الثاني · تكنولوجيا الاتصال';
         const slot=root.querySelector('#replay-slot');
@@ -701,13 +705,13 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
             for(const child of lesson.children)child.hidden=false;
             if(finalSection)for(const child of finalSection.children)child.hidden=false;
             if(heading)heading.textContent='تكنولوجيا الاتصال';
-            render();
           });
           restart.textContent='أعد اللعبة';restart.className='btn-secondary';restart.removeAttribute('id');slot?.replaceWith(restart);
         }
         root.querySelector('#btn-back-unit')?.addEventListener('click',()=>{page.location.hash='#unit-one';});
         updateAwards();
         if(awarded)requestAnimationFrame(flyStar);
+        page.dispatchEvent(new page.CustomEvent('technology-grade5:achievements-updated'));
         if(finalSection){finalSection.scrollIntoView({behavior:'instant',block:'start'});requestAnimationFrame(()=>page.scrollTo({top:finalSection.getBoundingClientRect().top+page.scrollY,behavior:'instant'}));}
       }
       updateAwards();

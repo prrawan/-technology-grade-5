@@ -233,6 +233,98 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     document.addEventListener('visibilitychange',() => {if(document.hidden) reset()});
     route();
   }
+  function setupChallengeEntry(page) {
+    const d=page.document, unit=d.querySelector('[data-view="unit"]'), lessons=unit?.querySelector('.lessons');
+    if(!unit||!lessons||unit.dataset.challengeEntryBound==='true')return;
+    unit.dataset.challengeEntryBound='true';
+    const style=d.createElement('style');
+    style.textContent='.unit-challenge-entry{margin:18px auto 4px;padding:18px;border:1.5px solid #657542;border-radius:20px;background:linear-gradient(120deg,#fffaf0,#f3eddb);text-align:center;box-shadow:0 4px 0 #d9cbb3}.unit-challenge-entry h3{margin:0 0 5px;color:#751a35;font-size:clamp(20px,2.4vw,27px)}.unit-challenge-entry p{margin:4px auto 12px;color:#66513f;font-weight:700}.unit-challenge-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 24px;border-radius:14px;background:linear-gradient(180deg,#922b49,#751a35);color:#fff;text-decoration:none;font-weight:800}.unit-challenge-entry a[aria-disabled=true]{background:#d8d0c2;color:#786e60;pointer-events:auto}.unit-challenge-entry small{display:block;margin-top:8px;color:#657542}';
+    d.head.appendChild(style);
+    const entry=d.createElement('section');
+    entry.className='unit-challenge-entry';
+    entry.innerHTML='<h3>تحدّي الوحدة الأولى · مهمّة في القرية</h3><p>ساعد لين ويزن في تنظيم معرض التكنولوجيا، وأكمل أربع مهمات لتفتح شهادة الوحدة.</p><a href="challenge.html" aria-disabled="true">التحدّي مقفل حتى إكمال الدرسين</a><small role="status">اكتسب نجمتَي الدرسين لفتح التحدّي.</small>';
+    lessons.parentElement.appendChild(entry);
+    const link=entry.querySelector('a'),status=entry.querySelector('small');
+    const url=new URL('challenge.html',page.location.href).href;
+    function render(){
+      let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
+      const completed=Array.isArray(record.completed)?record.completed:[];
+      const items=Array.isArray(record.items)?record.items:[];
+      const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
+      const unlocked=earned('lesson-one-final-assessment')&&earned('lesson-two-book-delivery');
+      link.href=url;
+      link.setAttribute('aria-disabled',String(!unlocked));
+      link.textContent=unlocked?'ابدأ تحدّي الوحدة ←':'التحدّي مقفل حتى إكمال الدرسين';
+      status.textContent=unlocked?'نجمتا الدرسين مكتسبتان · يمكنك بدء المهمات الأربع.':'اكتسب نجمتَي الدرسين لفتح التحدّي.';
+    }
+    link.addEventListener('click',event=>{
+      event.preventDefault();
+      render();
+      if(link.getAttribute('aria-disabled')==='true')return;
+      window.top.location.assign(url);
+    });
+    page.addEventListener('pageshow',render);
+    page.addEventListener('focus',render);
+    page.addEventListener('hashchange',render);
+    page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
+    render();
+  }
+  function setupChallengeFinal(page) {
+    const d=page.document, lesson=d.querySelector('[data-view="communication"]');
+    if(!lesson||lesson.dataset.challengeFinalBound==='true')return;
+    lesson.dataset.challengeFinalBound='true';
+    let root=null, resultObserver=null;
+    function render(){
+      if(!root)return;
+      const button=root.querySelector('#btn-open-challenge');
+      if(!button)return;
+      let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
+      const completed=Array.isArray(record.completed)?record.completed:[];
+      const items=Array.isArray(record.items)?record.items:[];
+      const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
+      const hasLessonOne=earned('lesson-one-final-assessment');
+      const hasLessonTwo=earned('lesson-two-book-delivery');
+      const unlocked=hasLessonOne&&hasLessonTwo;
+      button.disabled=!unlocked;
+      button.setAttribute('aria-disabled',String(!unlocked));
+      button.textContent=unlocked?'انتقل إلى تحدّي الوحدة ←':hasLessonOne?'أكمل الدرس الثاني لفتح التحدّي':hasLessonTwo?'أكمل الدرس الأول لفتح التحدّي':'أكمل التقويمين لاكتساب النجمتين';
+      button.title=unlocked?'تحدّي الوحدة متاح':'تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين';
+      const status=root.querySelector('#challenge-unlock-status');
+      if(status)status.textContent=unlocked
+        ?'ممتاز! حصلت على نجمتَي الدرسين، وأصبح تحدّي الوحدة متاحًا.'
+        :hasLessonOne
+          ?'حصلت على نجمة الدرس الأول. أكمل الدرس الثاني لاكتساب النجمة الثانية وفتح التحدّي.'
+          :hasLessonTwo
+            ?'حصلت على نجمة الدرس الثاني. أكمل الدرس الأول لاكتساب النجمة الثانية وفتح التحدّي.'
+            :'أكمل التقويم الختامي للدرسين واكتسب النجمتين لفتح تحدّي الوحدة.';
+      button.onclick=unlocked?()=>page.top.location.assign(new URL('challenge.html',page.top.location.href).href):null;
+    }
+    function watchResult(){
+      if(!root)return;
+      const existing=root.querySelector('#btn-open-challenge');
+      if(existing){render();return;}
+      resultObserver=new MutationObserver(()=>{
+        if(!root.querySelector('#btn-open-challenge'))return;
+        resultObserver.disconnect();
+        resultObserver=null;
+        render();
+      });
+      resultObserver.observe(root,{childList:true,subtree:true});
+    }
+    function attach(){
+      const host=lesson.querySelector('#book-final-inline');
+      if(!host?.shadowRoot)return false;
+      root=host.shadowRoot;
+      discovery.disconnect();
+      watchResult();
+      return true;
+    }
+    const discovery=new MutationObserver(()=>{attach();});
+    discovery.observe(d,{childList:true,subtree:true});
+    if(attach())discovery.disconnect();
+    page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
+    page.addEventListener('technology-grade5:achievements-updated',render);
+  }
   function setupLesson1(page) {
     const d = page.document, lesson = d.querySelector('.first-lesson[data-view="lesson"]');
     if (!lesson || lesson.querySelector('.l1-listen')) return;
@@ -261,7 +353,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     const clip = new page.Audio();
     clip.preload = 'none';
     const played = new Set(), near = new Set();
-    let run = 0, busy = false, owner = null, praise = 0, pending;
+    let run = 0, busy = false, owner = null, praise = 0, pending, settle;
     for (const part of parts) {
       const [box, where, cues] = part;
       const button = d.createElement('button');
@@ -332,7 +424,8 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         const part = parts.find(p => p[0] === entry.target);
         if (entry.isIntersecting) near.add(part); else near.delete(part);
       }
-      follow();
+      clearTimeout(settle);
+      settle = setTimeout(follow, 450);
     }, {rootMargin:'-30% 0px -30% 0px'});
     for (const part of parts) watch.observe(part[0]);
     const fields = ['agriculture','medicine','communication','automation'];
@@ -353,6 +446,51 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     });
     $('#evolution-video')?.addEventListener('play', reset);
     const olive = $('#olive-lesson-frame'), test = $('#lesson-assessment-frame');
+    function readAwards() {
+      try {
+        const v = JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1') || '{}');
+        return {stars:Math.max(0,Number(v.stars)||0),completed:Array.isArray(v.completed)?v.completed:[],items:Array.isArray(v.items)?v.items:[]};
+      } catch { return {stars:0,completed:[],items:[]}; }
+    }
+    function updateAwards() {
+      const record=readAwards(), count=new Intl.NumberFormat('ar').format(record.stars);
+      const badge=d.querySelector('.tool.stars'), number=badge?.querySelector('span');
+      if(number) number.textContent=count;
+      badge?.setAttribute('aria-label','نجومي، '+count);
+      const summary=d.querySelector('#achievements p');
+      if(summary) summary.textContent=record.items.length
+        ? 'إنجازاتك المحفوظة: '+record.items.map(x=>x.title).join('، ')+'. مجموع نجومك: '+count+'.'
+        : 'لم تحصل على نجوم بعد. أكمل الأنشطة والتقويمات لتحصل على إنجازاتك.';
+    }
+    function awardLessonOne() {
+      const record=readAwards(), id='lesson-one-final-assessment';
+      if(record.completed.includes(id)) { updateAwards(); return; }
+      record.stars+=1;
+      record.completed.push(id);
+      record.items.push({id,title:'نجمة الدرس الأول · التكنولوجيا في كل زمان',earnedAt:new Date().toISOString()});
+      try { page.localStorage.setItem('technology-grade5:achievements:v1',JSON.stringify(record)); }
+      catch(error) { console.warn('تعذّر حفظ إنجاز نجمة الدرس الأول.',error); }
+      page.dispatchEvent(new page.CustomEvent('technology-grade5:achievements-updated'));
+      updateAwards();
+      const toast=d.createElement('div');
+      toast.className='lesson-one-star-toast';
+      toast.setAttribute('role','status');
+      toast.textContent='لقد حصلت على نجمة جديدة!';
+      toast.style.cssText='position:fixed;z-index:99999;top:14px;left:50%;transform:translateX(-50%);padding:9px 18px;border:1px solid #d9bd78;border-radius:999px;background:#fff8e8;color:#75451c;font:700 16px Tahoma,Arial,sans-serif;box-shadow:0 5px 18px #44261825;pointer-events:none';
+      d.body.appendChild(toast);
+      const target=d.querySelector('.tool.stars'), a=test?.getBoundingClientRect(), b=target?.getBoundingClientRect();
+      if(a&&b&&!page.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const star=d.createElement('span');
+        star.textContent='✦';
+        star.style.cssText='position:fixed;z-index:100000;pointer-events:none;color:#d9a32c;font-size:36px;filter:drop-shadow(0 3px 5px #9b6a2444);transition:transform .85s cubic-bezier(.2,.75,.25,1),opacity .85s';
+        star.style.left=(a.left+a.width/2-18)+'px';
+        star.style.top=(a.top+a.height/2-18)+'px';
+        d.body.appendChild(star);
+        requestAnimationFrame(()=>{star.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.35) rotate(180deg)';star.style.opacity='.15';});
+        star.addEventListener('transitionend',()=>star.remove(),{once:true});
+      }
+      setTimeout(()=>toast.remove(),3200);
+    }
     page.addEventListener('message', e => {
       const data = e.data || {};
       if (olive && e.source === olive.contentWindow && data.kind === 'olive-voice') {
@@ -363,7 +501,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         played.add(parts.find(p => p[0].contains(test)));
         if (data.event === 'correct') say([praise++ % 2 ? 'feedback-continue' : 'feedback-excellent']);
         else if (data.event === 'wrong') say(['feedback-retry']);
-        else if (data.event === 'finale') say(['l1-assessment-complete']);
+        else if (data.event === 'finale') { say(['l1-assessment-complete']); awardLessonOne(); }
       }
     });
     new MutationObserver(() => {
@@ -375,6 +513,244 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     page.addEventListener('pagehide',reset);
     document.addEventListener('visibilitychange',() => {if(document.hidden) reset()});
   }
+
+  function setupLesson2(page) {
+    const d=page.document, lesson=d.querySelector('[data-view="communication"]');
+    if(!lesson||lesson.querySelector('.l2-listen'))return;
+    const $=s=>lesson.querySelector(s);
+    const audio=new page.Audio(); audio.preload='none';
+    let token=0,owner=null,busy=false,delay,settle,currentPart=null, visit=false, racePopup=false;
+    const watched=[],near=new Set(),played=new Set();
+    const isMuted=()=>entered&&quiet;
+    function reset(){++token;clearTimeout(delay);clearTimeout(settle);audio.onended=audio.onerror=null;audio.pause();busy=false;currentPart=null;if(owner){owner.textContent=owner.dataset.label;owner.setAttribute('aria-pressed','false');}owner=null;}
+    function active(){return !lesson.hidden&&!intro.open&&!document.hidden&&!d.hidden;}
+    function say(cues,button,manual=false){
+      if(!active()||(!manual&&isMuted()))return;
+      if(button&&owner===button&&busy){reset();return;}
+      reset();stop();busy=true;owner=button||null;
+      if(owner){owner.textContent='إيقاف الصوت';owner.setAttribute('aria-pressed','true');}
+      const run=token;let i=0;
+      function next(){if(run!==token)return;if(!active()||i>=cues.length){reset();return;}
+        audio.src=cues[i++]+'.mp3?v=16';audio.onended=()=>{if(run===token)delay=setTimeout(next,180);};audio.onerror=()=>{if(run===token)reset();};audio.play().catch(()=>{if(run===token)reset();});}
+      next();
+    }
+    function buttonAt(anchor,cues,label='استمع',after=true){
+      if(!anchor)return;const b=d.createElement('button');b.type='button';b.className='l1-listen l2-listen';b.dataset.label=label;b.textContent=label;b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{const part=watched.find(p=>p.button===b);if(part)played.add(part);say(cues,b,true);if(busy)currentPart=part||null;};if(after)anchor.after(b);else anchor.prepend(b);return b;
+    }
+    const parts=[
+      ['.comms-question h3',['l2-window-intro']],
+      ['#comms-elements-title',['l2-elements-intro']],
+      ['#delivery-activity',['l2-race-intro','l2-race-prediction']],
+      ['#silent-title',['l2-gesture-intro','l2-gesture-receive']],
+      ['#flags-title',['l2-flags-intro']],
+      ['#interview-title',['l2-interview-intro']],
+      ['#book-final-heading',['l2-final-intro','l2-final-leen-request','l2-final-person']]
+    ];
+    for(const [selector,cues] of parts){
+      const anchor=$(selector);if(!anchor)continue;
+      const b=buttonAt(anchor,cues,'استمع');
+      if(selector==='#delivery-activity'&&b)anchor.before(b);
+      const scene=selector==='#delivery-activity'?anchor:(anchor.closest('section')===lesson?anchor.parentElement:anchor.closest('section'));
+      watched.push({anchor,scene:scene||anchor,button:b,cues});
+    }
+    function follow(){clearTimeout(settle);settle=setTimeout(settledFollow,450);}
+    function settledFollow(){
+      if(!active()||isMuted()||racePopup)return;
+      const mid=page.innerHeight*.55;
+      const gap=p=>{const r=p.scene.getBoundingClientRect();return r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));};
+      const part=watched.filter(p=>near.has(p)).sort((a,b)=>gap(a)-gap(b))[0];
+      if(!part||played.has(part))return;
+      if(busy){if(currentPart&&currentPart!==part)reset();else return;}
+      played.add(part);say(part.cues,part.button);if(busy)currentPart=part;
+    }
+    const observe=new page.IntersectionObserver(entries=>{
+      for(const entry of entries)for(const part of watched.filter(p=>p.scene===entry.target)){
+        if(entry.isIntersecting)near.add(part);else near.delete(part);
+      }
+      if(currentPart&&!near.has(currentPart))reset();
+      follow();
+    },{rootMargin:'-30% 0px -30% 0px'});
+    for(const part of watched)observe.observe(part.scene);
+    function enter(){
+      if(!active()){visit=false;reset();played.clear();return;}
+      if(visit)return;
+      visit=true;
+      const first=watched[0];
+      if(first&&!isMuted()){played.add(first);say(first.cues,first.button);if(busy)currentPart=first;}
+    }
+    intro.addEventListener('close',enter);
+    page.addEventListener('scroll',follow,{passive:true});
+    enter();
+
+    const cards=['l2-sender','l2-message-definition','l2-medium','l2-receiver'];
+    lesson.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b||b.matches('.l2-listen,.l2-mute'))return;
+      for(const part of watched){const section=part.anchor.closest('section');if(section&&section!==lesson&&section.contains(b))played.add(part);}
+      if(b.matches('[data-window-answer]'))say([b.dataset.windowAnswer==='gesture'?'l2-window-correct':'l2-window-retry']);
+      else if(b.id==='comms-send')say(['l2-message']);
+      else if(b.matches('[data-comms-card]')){const i=[...lesson.querySelectorAll('[data-comms-card]')].indexOf(b);if(cards[i])say([cards[i]]);}
+      else if(b.matches('[data-gesture]')){const ok=$('#gesture-feedback')?.dataset.ok==='true';say(ok?(b.dataset.gesture==='up'?['l2-gesture-up-correct']:['l2-gesture-stop-correct','l2-gesture-conclusion']):['feedback-retry']);}
+      else if(b.id==='gesture-next')say([$('#gesture-role')?.textContent.includes('أرسل')?'l2-gesture-send':'l2-gesture-receive']);
+      else if(b.id==='flag-send')say([$('#flag-feedback')?.dataset.ok==='true'?'l2-flags-correct':'l2-flags-retry']);
+      else if(b.matches('[data-question]'))say(b.dataset.question==='repair'?['l2-interview-question','l2-interview-answer']:['feedback-retry']);
+      else if(b.matches('[data-news]'))say([b.dataset.news==='agreed'?'l2-interview-report':'l2-interview-retry']);
+      else if(b.matches('[data-listen]'))say(['l2-interview-answer']);
+      else if(b.matches('[data-interview-reset]'))say(['l2-interview-intro']);
+    });
+    // The comparison runs inside a sandboxed iframe: use its verified popup
+    // message, and explicit listen controls for results/checks (no premature answers).
+    const race=$('#delivery-activity');
+    if(race){
+      page.addEventListener('message',e=>{if(e.source!==race.contentWindow||!active())return;
+        if(e.data?.type==='delivery-popup'){racePopup=e.data.open===true;if(racePopup){if(currentPart&&currentPart.anchor!==race)reset();say(['l2-race-compare']);}}
+        else if(e.data?.type==='delivery-voice'){
+          const map={result:'l2-race-result',correct:'l2-race-conclusion',wrong:'feedback-retry',reset:'l2-race-prediction'};
+          if(map[e.data.cue])say([map[e.data.cue]]);
+        }
+      });
+    }
+    const root=$('#book-final-inline')?.shadowRoot;
+    if(root){
+      function finalEnabled(){return root.querySelector('#btn-sound-toggle')?.getAttribute('aria-pressed')!=='false';}
+      function finalSay(cues){if(finalEnabled())say(cues);}
+      const rewardImage='data:image/jpeg;base64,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';
+      const rewardStyle=d.createElement('style');
+      rewardStyle.textContent=`
+        .app-shell.final-state{display:block;max-width:100%;padding:clamp(8px,2vw,22px);background:transparent}
+        .app-shell.final-state .top-bar,.app-shell.final-state .scene-card{display:none!important}
+        .app-shell.final-state .interaction-card{width:min(970px,100%);margin:0 auto;padding:clamp(18px,3vw,34px);border:1px solid #e1d4be;border-radius:24px;background:#fffdf7;box-shadow:0 5px 0 #e1d4be,0 12px 30px #44261812;text-align:center}
+        .success-panel{display:grid;justify-items:center;gap:12px}
+        .success-star{display:inline-flex;align-items:center;gap:10px;padding:7px 22px;border:1px solid #d9d9b7;border-radius:999px;background:#f0f0df;color:#667743;font-weight:800}
+        .success-star b{color:#d6a13a;font-size:1.5em}
+        .handover-image{display:block;width:min(550px,100%);aspect-ratio:1.36;object-fit:cover;border:7px solid #fff;border-radius:22px;box-shadow:0 0 0 1px #f0e5d3}
+        .success-title{color:#7a1f34;font-size:clamp(1.35rem,3.3vw,2rem);line-height:1.35;font-weight:900}
+        .success-copy{max-width:38rem;color:#685850;font-weight:700;line-height:1.7}
+        .success-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(770px,100%);margin:2px auto 0}
+        .success-point{padding:8px 12px;border:1px solid #cbd3b2;border-radius:999px;background:#eff1e3;color:#4f6032;font-size:.94rem;font-weight:800}
+        .success-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:4px}
+        .success-actions button{min-height:48px}
+        .success-actions button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
+        .challenge-note{font-size:.88rem;color:#685850;margin-top:-5px}
+        .success-star-flight{position:fixed;z-index:99999;pointer-events:none;color:#d9a32c;font-size:36px;filter:drop-shadow(0 3px 5px #9b6a2444);transition:transform .85s cubic-bezier(.2,.75,.25,1),opacity .85s}
+        @media(max-width:560px){.success-points{grid-template-columns:1fr}.success-actions{display:grid;width:100%}.success-actions button{width:100%}.app-shell.final-state .interaction-card{padding:16px 12px;border-radius:18px}.handover-image{border-width:5px}}
+        @media(prefers-reduced-motion:reduce){.success-star-flight{display:none}}
+      `;
+      root.appendChild(rewardStyle);
+      function readAwards(){
+        try{const v=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}');return{stars:Math.max(0,Number(v.stars)||0),completed:Array.isArray(v.completed)?v.completed:[],items:Array.isArray(v.items)?v.items:[]};}
+        catch{return{stars:0,completed:[],items:[]};}
+      }
+      function updateAwards(){
+        const record=readAwards(),count=new Intl.NumberFormat('ar').format(record.stars);
+        const badge=d.querySelector('.tool.stars'),number=badge?.querySelector('span');
+        if(number)number.textContent=count;
+        badge?.setAttribute('aria-label','نجومي، '+count);
+        const summary=d.querySelector('#achievements p');
+        if(summary)summary.textContent=record.items.length?'إنجازاتك المحفوظة: '+record.items.map(x=>x.title).join('، ')+'. مجموع نجومك: '+count+'.':'لم تحصل على نجوم بعد. أكمل الأنشطة والتقويمات لتحصل على إنجازاتك.';
+      }
+      function flyStar(){
+        if(page.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        const target=d.querySelector('.tool.stars'),source=root.querySelector('.handover-image');
+        if(!target||!source)return;
+        const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),star=d.createElement('span');
+        star.className='success-star-flight';star.textContent='✦';
+        star.style.left=(a.left+a.width/2-18)+'px';star.style.top=(a.top+a.height/2-18)+'px';d.body.appendChild(star);
+        requestAnimationFrame(()=>{star.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.35) rotate(180deg)';star.style.opacity='.15';});
+        star.addEventListener('transitionend',()=>star.remove(),{once:true});
+      }
+      function showCompletion(){
+        const card=root.querySelector('#interaction-card'),restart=root.querySelector('#btn-replay-all');
+        if(!card||card.querySelector('.success-panel'))return;
+        let record=readAwards(),awarded=false;
+        const awardId='lesson-two-book-delivery';
+        if(!record.completed.includes(awardId)){
+          record.stars+=1;record.completed.push(awardId);
+          record.items.push({id:awardId,title:'نجمة الدرس الثاني · تكنولوجيا الاتصال',earnedAt:new Date().toISOString()});
+          try{page.localStorage.setItem('technology-grade5:achievements:v1',JSON.stringify(record));}catch(error){console.warn('تعذّر حفظ إنجاز النجمة.',error);}
+          page.dispatchEvent(new page.CustomEvent('technology-grade5:achievements-updated'));
+          awarded=true;
+        }
+        const firstTry=root.querySelectorAll('.skill-card.first-try').length;
+        card.innerHTML=`
+          <section class="success-panel" aria-labelledby="lesson-success-title">
+            <div class="success-star"><b aria-hidden="true">✦</b><span>نجمة الدرس الثاني</span></div>
+            <img class="handover-image" src="${rewardImage}" alt="لين ويزن يتبادلان كتاب العلوم في المكتبة">
+            <h2 class="success-title" id="lesson-success-title">أحسنت! أوصلت الكتاب وأكملت الدرس</h2>
+            <p class="success-copy">ساعدت لين ويزن على اختيار وسيلة الاتصال المناسبة، والتأكد من وصول الرسالة وفهمها بنجاح!</p>
+            <div class="success-points" aria-label="المفاهيم التي أتقنتها">
+              <div class="success-point">✓ وسائل الاتصال قديمًا وحديثًا</div>
+              <div class="success-point">✓ المرسل والرسالة والوسيلة والمستقبل</div>
+              <div class="success-point">✓ التأكد من فهم الرسالة</div>
+              <div class="success-point">✓ الاتصال بالكلام والإشارات</div>
+            </div>
+            <p class="challenge-note">${firstTry} من 4 مهارات أُنجزت دون تلميح.</p>
+            <div class="success-actions">
+              <button type="button" class="btn-primary" id="btn-open-challenge" disabled aria-disabled="true" title="تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين">أكمل الدرس الأول لاكتساب النجمتين</button>
+              <button type="button" class="btn-secondary" id="btn-back-unit">العودة إلى الوحدة</button>
+              <span id="replay-slot"></span>
+            </div>
+            <p class="challenge-note" id="challenge-unlock-status" role="status">جارٍ تحديث حالة استحقاق تحدّي الوحدة…</p>
+          </section>`;
+        root.querySelector('.app-shell')?.classList.add('final-state');
+        const finalSection=root.host.closest('.signal-game');
+        // Only the closing scene stays: earlier games (gestures, flags, interview) are hidden too.
+        for(const child of lesson.children){if(child!==finalSection&&!child.matches('.return,h1'))child.hidden=true;}
+        if(finalSection)for(const child of finalSection.children){if(child.id!=='book-final-inline'&&child.tagName!=='TEMPLATE'&&child.tagName!=='SCRIPT')child.hidden=true;}
+        const heading=lesson.querySelector('h1');if(heading)heading.textContent='ختام الدرس الثاني · تكنولوجيا الاتصال';
+        const slot=root.querySelector('#replay-slot');
+        if(restart){
+          restart.addEventListener('click',()=>{
+            root.querySelector('.app-shell')?.classList.remove('final-state');
+            for(const child of lesson.children)child.hidden=false;
+            if(finalSection)for(const child of finalSection.children)child.hidden=false;
+            if(heading)heading.textContent='تكنولوجيا الاتصال';
+          });
+          restart.textContent='أعد اللعبة';restart.className='btn-secondary';restart.removeAttribute('id');slot?.replaceWith(restart);
+        }
+        root.querySelector('#btn-back-unit')?.addEventListener('click',()=>{page.location.hash='#unit-one';});
+        updateAwards();
+        if(awarded)requestAnimationFrame(flyStar);
+        page.dispatchEvent(new page.CustomEvent('technology-grade5:achievements-updated'));
+        if(finalSection){finalSection.scrollIntoView({behavior:'instant',block:'start'});requestAnimationFrame(()=>page.scrollTo({top:finalSection.getBoundingClientRect().top+page.scrollY,behavior:'instant'}));}
+      }
+      updateAwards();
+      root.addEventListener('click',e=>{
+        const b=e.target.closest('button,[id^="hs-"]');if(!b)return;
+        if(b.id==='btn-sound-toggle'){if(!finalEnabled())reset();return;}
+        if(b.id==='btn-to-step2')finalSay(['l2-final-compose']);
+        else if(b.id==='btn-to-step3')finalSay(['l2-final-leen-moved','l2-final-network']);
+        else if(b.id==='btn-to-step4')finalSay(['l2-final-understanding']);
+        else if(b.id==='btn-to-summary'){finalSay(['l2-final-delivered','l2-final-complete']);setTimeout(showCompletion,0);}
+        else if(b.id==='btn-restart-top'||b.id==='btn-replay-all')finalSay(['l2-final-leen-request','l2-final-person']);
+        else if(b.id==='hs-salma')finalSay(['feedback-excellent']);
+        else if(b.id==='hs-leen'||b.id==='hs-yazan')finalSay(['feedback-retry']);
+        else if(b.dataset.action==='call')finalSay(['l2-final-call']);
+        else if(b.dataset.action==='sms'||b.dataset.action==='wait')finalSay(['feedback-retry']);
+        else if(b.dataset.ans)finalSay([b.dataset.ans==='repeat'?'feedback-excellent':'feedback-retry']);
+        else if(b.id==='btn-send-msg'){const fb=root.querySelector('#step2-feedback');if(fb?.classList.contains('success'))finalSay(['feedback-excellent']);else if(fb?.classList.contains('hint'))finalSay(['feedback-retry']);}
+      });
+    }
+    new MutationObserver(enter).observe(lesson,{attributes:true,attributeFilter:['hidden']});
+    page.addEventListener('hashchange',enter);page.addEventListener('pagehide',reset);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+    d.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')reset();},true);
+  }
+
+  function syncAwardCount(page) {
+    try {
+      const record = JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1') || '{}') || {};
+      const count = Math.max(0, Number(record.stars) || 0);
+      const badge = page.document.querySelector('.tool.stars span');
+      if (badge) badge.textContent = new Intl.NumberFormat('ar').format(count);
+    } catch {}
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === 'technology-grade5:achievements:v1' && course.contentWindow?.document) syncAwardCount(course.contentWindow);
+  });
+  window.addEventListener('pageshow', () => {
+    if (course.contentWindow?.document) syncAwardCount(course.contentWindow);
+  });
   function loadCourse() {
     if (course.isConnected) return;
     course.src = 'course-v11.html' + (location.hash || '#main');
@@ -406,8 +782,28 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
         return;
       }
       setupHome(page);
+      // Route the in-course About navigation item to the standalone project page.
+      page.document.addEventListener('click', event => {
+        const link = event.target.closest('nav a[href="#about"]');
+        if (!link) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.location.assign(new URL('about.html', window.location.href).href);
+      }, true);
+      // The trophy opens the dedicated achievements page, not the legacy modal.
+      page.document.addEventListener('click', event => {
+        const trigger = event.target.closest('button[data-dialog="achievements"]');
+        if (!trigger) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.location.assign(new URL('achievements.html', window.location.href).href);
+      }, true);
+      syncAwardCount(page);
       setupUnit(page);
       setupLesson1(page);
+      setupLesson2(page);
+      setupChallengeEntry(page);
+      setupChallengeFinal(page);
       function syncAddress() {
         history.replaceState(null, '', location.pathname + location.search + page.location.hash);
         document.title = page.document.title;

@@ -6,7 +6,7 @@
 <title>تحدّي الوحدة الأولى | رحلة التكنولوجيا</title>
 <style>
 :root{--paper:#f7f1e5;--cream:#fffaf0;--white:#fffdf8;--wine:#751a35;--wine2:#922b49;--olive:#657542;--olive2:#566536;--gold:#d2a047;--ink:#4d3b32;--muted:#867567;--line:#dfd1b9;--shadow:#d9cbb3;--bad:#a33a42;--good:#58713d}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 24%,#fffaf0 0,var(--paper) 72%);color:var(--ink);font-family:"Tajawal","Tahoma",Arial,sans-serif;font-weight:700;line-height:1.65}button,a{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 24%,#fffaf0 0,var(--paper) 72%);color:var(--ink);font-family:"Tajawal","Tahoma",Arial,sans-serif;font-weight:700;line-height:1.65}button,a{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .topbar{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px clamp(14px,3.5vw,52px);background:#fffdf8;border-bottom:3px solid #dfcfb9}.brand{display:flex;align-items:center;gap:10px;color:var(--wine);font-size:clamp(16px,2vw,21px);text-decoration:none;white-space:nowrap}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--wine);color:#fff;font-size:24px}.nav{display:flex;gap:clamp(8px,2vw,24px);align-items:center}.nav a{color:#5e4b40;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}.nav a.active{background:var(--wine);color:#fff}.top-actions{display:flex;align-items:center;gap:8px}.pill{min-width:62px;padding:5px 12px;border:1px solid #e7d7b6;border-radius:14px;background:#fff4d7;color:var(--gold);text-decoration:none;text-align:center}
 main{width:min(1430px,calc(100% - 44px));margin:22px auto 28px}.page-title{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,32px);margin:4px auto 0;color:var(--wine);font-size:clamp(30px,4.2vw,58px);line-height:1.25;text-align:center}.sprig{color:var(--olive);font-size:clamp(25px,3.5vw,43px);transform:rotate(-18deg)}.subtitle{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px auto 16px;color:#fffdf2;font-size:clamp(20px,2.8vw,34px)}.subtitle span{background:var(--olive);padding:1px 44px;border-radius:9px 26px 9px 26px;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}.subtitle:before,.subtitle:after{content:"";height:3px;max-width:200px;flex:1;background:var(--gold)}
 .hero{display:grid;grid-template-columns:minmax(300px,37%) 1fr;min-height:330px;overflow:hidden;border:2px solid var(--olive);border-radius:24px;background:var(--cream);box-shadow:0 4px 0 var(--shadow)}.hero-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(20px,3vw,42px)}.hero-copy h2{margin:0;color:var(--wine);font-size:clamp(25px,3vw,43px);line-height:1.45}.olive-divider{color:var(--olive);font-size:26px;letter-spacing:10px;margin:10px 0 2px}.hero-copy p{font-size:clamp(15px,1.7vw,22px);margin:0 0 20px;color:#54451e}.primary{border:0;border-radius:18px;padding:12px 42px;min-width:210px;background:linear-gradient(180deg,#922b49,#751a35);color:#fff;font-size:clamp(20px,2.2vw,30px);box-shadow:0 4px 0 #511225}.primary:disabled{opacity:.55;cursor:not-allowed}.gate-message{margin:10px 0 0!important;color:#847c70!important;font-size:14px!important}.hero-art{width:100%;height:100%;min-height:330px;object-fit:cover;display:block}
@@ -55,11 +55,13 @@ body{background:#fff!important}
 main{width:100%;margin:0}
 #finish{display:block!important;padding:0}
 #certificate-preview{display:block!important;max-width:none;margin:0;padding:0;border:0;background:#fff}
-.certificate-frame{min-height:175mm;padding:18mm;border:8px double #9b2d48;outline:1px solid #c9a34f;outline-offset:-15px;break-inside:avoid}
-#student-name{border:0;background:transparent;font-size:28pt}
-.certificate-frame h2{font-size:32pt}
+.certificate-frame{display:flex;flex-direction:column;justify-content:center;align-items:center;height:182mm;min-height:0;overflow:hidden;padding:8mm 18mm;border:8px double #9b2d48;outline:1px solid #c9a34f;outline-offset:-15px;break-inside:avoid}
+html,body{height:auto!important}.certificate-frame p{margin:2mm auto!important}
+#student-name{border:0!important;outline:0!important;caret-color:transparent;background:transparent!important;font-size:28pt}
+.student-name-label,#rafiq-assistant-root{display:none!important}
+.certificate-frame h2{font-size:28pt;margin:2mm auto}
 .certificate-subtitle{font-size:22pt}
-.certificate-seal{font-size:48pt}
+.certificate-seal{font-size:34pt}
 }
 .footer-pattern{height:17px;margin:24px 0 0;background:repeating-linear-gradient(135deg,#751a35 0 5px,#f7f1e5 5px 10px,#657542 10px 14px,#f7f1e5 14px 19px);border-block:1px solid #a67a5c}
 @media(max-width:900px){.hero{grid-template-columns:1fr 1.15fr}.hero-copy{padding:18px}.missions{gap:10px}.mission{min-height:125px}.pair-cards{grid-template-columns:1fr}}
@@ -91,7 +93,7 @@ main{width:100%;margin:0}
 <button class="mission" data-mission="2" type="button" disabled><span class="symbol">✉</span><strong>أوصل الرسالة</strong><small>مهمة ٣</small></button>
 <button class="mission" data-mission="3" type="button" disabled><span class="symbol">☼</span><strong>أنقذ الموقف</strong><small>مهمة ٤</small></button>
 </section>
-<div class="progress-wrap" aria-label="تقدّم التحدي">
+<div class="progress-wrap" id="progress-wrap" aria-label="تقدّم التحدي">
 <div class="progress-track" role="progressbar" aria-label="المهمات المكتملة" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
 <strong class="progress-label" id="progress-label">٠ من ٤ مهمات</strong>
 </div>
@@ -157,20 +159,20 @@ function eligible(r){const done=Array.isArray(r.completed)?r.completed:[];const 
 function hasChallenge(r){return (Array.isArray(r.completed)&&r.completed.includes(CHALLENGE))||(Array.isArray(r.items)&&r.items.some(x=>x&&x.id===CHALLENGE));}
 function readProgress(){const p=record.challengeProgress&&typeof record.challengeProgress==='object'?record.challengeProgress:{};return{completedTasks:Array.isArray(p.completedTasks)?p.completedTasks.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[],task1Index:Math.max(0,Math.min(3,Number(p.task1Index)||0)),task2Pairs:Array.isArray(p.task2Pairs)?p.task2Pairs:[],task3Assignments:p.task3Assignments&&typeof p.task3Assignments==='object'?p.task3Assignments:{},task4Step:Math.max(0,Math.min(2,Number(p.task4Step)||0)),studentName:typeof p.studentName==='string'?p.studentName.slice(0,60):''};}
 function save(){record=readRecord();record.challengeProgress=progress;localStorage.setItem(KEY,JSON.stringify(record));}
-function countStars(){const n=Math.max(0,Number(record.stars)||0);$('star-count').textContent=new Intl.NumberFormat('ar').format(n);}
+function countStars(){const n=Math.max(0,Number(record.stars)||0);$('star-count').textContent=new Intl.NumberFormat('ar-EG').format(n);}
 function done(n){return progress.completedTasks.includes(n);}
 function completeTask(n){if(!done(n)){progress.completedTasks.push(n);progress.completedTasks.sort((a,b)=>a-b);save();}renderProgress();$('hint').hidden=true;if(n===3){$('next').hidden=true;feedback('رائع! أتممت المهمات الأربع. نستعد الآن لمشهد ختام الوحدة وشهادتك.','good');setTimeout(finishChallenge,900);return;}$('next').hidden=false;feedback('أحسنت! أنجزت هذه المهمة بنجاح. أصبح بإمكانك الانتقال إلى المهمة التالية.','good');}
 function feedback(message,type){const el=$('feedback');el.textContent=message;el.className='feedback show '+type;}
-function renderProgress(){const n=progress.completedTasks.length;$('progress-fill').style.width=(n/4*100)+'%';$('progress-label').textContent=new Intl.NumberFormat('ar').format(n)+' من ٤ مهمات';$('progress-track').setAttribute('aria-valuenow',String(n));document.querySelectorAll('[data-mission]').forEach((b,i)=>{b.classList.toggle('done',done(i));b.classList.toggle('active',i===activeTask&&!done(i));b.disabled=done(i)||(i>0&&!done(i-1));b.querySelector('small').textContent=done(i)?'✓ مكتملة':'مهمة '+new Intl.NumberFormat('ar').format(i+1);});}
+function renderProgress(){const n=progress.completedTasks.length;$('progress-fill').style.width=(n/4*100)+'%';$('progress-label').textContent=new Intl.NumberFormat('ar-EG').format(n)+' من ٤ مهمات';$('progress-track').setAttribute('aria-valuenow',String(n));document.querySelectorAll('[data-mission]').forEach((b,i)=>{b.classList.toggle('done',done(i));b.classList.toggle('active',i===activeTask&&!done(i));b.disabled=done(i)||(i>0&&!done(i-1));b.querySelector('small').textContent=done(i)?'✓ مكتملة':'مهمة '+new Intl.NumberFormat('ar-EG').format(i+1);});}
 function currentTask(){for(let i=0;i<4;i++)if(!done(i))return i;return 4;}
-function showTask(n){activeTask=n;attempts=0;selectedOld=null;hintVisible=false;$('task-panel').hidden=false;$('finish').classList.remove('show');$('task-title').textContent=names[n];$('task-number').textContent='المهمة '+new Intl.NumberFormat('ar').format(n+1)+' من ٤';$('next').hidden=true;$('hint').hidden=false;$('feedback').className='feedback';$('task-content').innerHTML='';renderProgress();if(n===0)taskOne();if(n===1)taskTwo();if(n===2)taskThree();if(n===3)taskFour();}
+function showTask(n){activeTask=n;attempts=0;selectedOld=null;hintVisible=false;$('task-panel').hidden=false;$('finish').classList.remove('show');$('task-title').textContent=names[n];$('task-number').textContent='المهمة '+new Intl.NumberFormat('ar-EG').format(n+1)+' من ٤';$('next').hidden=true;$('hint').hidden=false;$('feedback').className='feedback';$('task-content').innerHTML='';renderProgress();if(n===0)taskOne();if(n===1)taskTwo();if(n===2)taskThree();if(n===3)taskFour();}
 function optionCard(icon,title,value,handler,extra){const b=document.createElement('button');b.type='button';b.className='option-card';b.dataset.value=value;b.innerHTML='<span class="picture" aria-hidden="true">'+icon+'</span><strong>'+title+'</strong>'+(extra?'<small>'+extra+'</small>':'');b.addEventListener('click',handler);return b;}
 const scenarios=[
 {q:'يريد يزن نقل صناديق الكتب إلى مكان المعرض بأقل جهد. ما الأداة الأنسب؟',opts:[['🛒','العربة الصغيرة','cart'],['📻','المذياع','radio'],['🔦','الكشّاف','lamp']],a:'cart',hint:'ابحث عن أداة تحمل الأغراض وتسهّل نقلها.'},
 {q:'انقطعت الكهرباء في ركن القراءة، ويريد يزن إضاءة المكان للزوار. ماذا يستخدم؟',opts:[['🔦','الكشّاف المشحون','lamp'],['📷','الكاميرا','camera'],['✂️','المقص','scissors']],a:'lamp',hint:'اختر أداة تعمل ببطاريتها وتساعد على الإضاءة.'},
 {q:'تريد لين خياطة غطاء قماشي لطاولة المعرض. ما الأداة التي تساعدها على إنجاز العمل؟',opts:[['🧵','ماكينة الخياطة','sewing'],['🛒','العربة الصغيرة','cart'],['📱','الهاتف','phone']],a:'sewing',hint:'اختَر أداة تُستخدم لخياطة القماش وصنع المنتجات.'}
 ];
-function taskOne(){$('task-content').innerHTML='';const s=scenarios[progress.task1Index]||scenarios[0];$('task-instruction').textContent='الموقف '+new Intl.NumberFormat('ar').format(progress.task1Index+1)+' من ٣: '+s.q;const grid=document.createElement('div');grid.className='option-grid';s.opts.forEach(o=>grid.appendChild(optionCard(o[0],o[1],o[2],()=>{if(o[2]===s.a){feedback('اختيار موفق! هذه الأداة تؤدي الوظيفة المطلوبة في المعرض.','good');progress.task1Index++;attempts=0;save();if(progress.task1Index>=3)completeTask(0);else setTimeout(taskOne,650);}else{attempts++;feedback(attempts>=2?'جرّب مرة أخرى. تلميح: '+s.hint:'ليست هذه الأداة الأنسب لهذا الموقف. فكّر في الوظيفة المطلوبة وحاول مجددًا.','try');}},'اضغط لاختيار الأداة')));$('task-content').appendChild(grid);}
+function taskOne(){$('task-content').innerHTML='';const s=scenarios[progress.task1Index]||scenarios[0];$('task-instruction').textContent='الموقف '+new Intl.NumberFormat('ar-EG').format(progress.task1Index+1)+' من ٣: '+s.q;const grid=document.createElement('div');grid.className='option-grid';s.opts.forEach(o=>grid.appendChild(optionCard(o[0],o[1],o[2],()=>{if(o[2]===s.a){feedback('اختيار موفق! هذه الأداة تؤدي الوظيفة المطلوبة في المعرض.','good');progress.task1Index++;attempts=0;save();if(progress.task1Index>=3)completeTask(0);else setTimeout(taskOne,650);}else{attempts++;feedback(attempts>=2?'جرّب مرة أخرى. تلميح: '+s.hint:'ليست هذه الأداة الأنسب لهذا الموقف. فكّر في الوظيفة المطلوبة وحاول مجددًا.','try');}},'اضغط لاختيار الأداة')));$('task-content').appendChild(grid);}
 const pairs=[
 {key:'paper-text',old:['✉️','رسالة ورقية'],modern:['💬','رسالة نصية'],job:'إيصال رسالة مكتوبة'},
 {key:'flags-app',old:['🚩','إشارات بالأعلام'],modern:['📲','تطبيق مراسلة على الجهاز اللوحي'],job:'نقل معلومة إلى شخص بعيد'}
@@ -201,11 +203,11 @@ function finishChallenge(){
  progress.finished=true;record.challengeProgress=progress;
  localStorage.setItem(KEY,JSON.stringify(record));
  $('task-panel').hidden=true;$('mission-nav').hidden=true;$('hero').hidden=true;$('progress-wrap').hidden=true;$('finish').classList.add('show');
- $('finale-stars').textContent=new Intl.NumberFormat('ar').format(LESSONS.filter(id=>record.completed.includes(id)||record.items.some(x=>x&&x.id===id)).length);
- $('finale-tasks').textContent=new Intl.NumberFormat('ar').format(progress.completedTasks.length);
+ $('finale-stars').textContent=new Intl.NumberFormat('ar-EG').format(LESSONS.filter(id=>record.completed.includes(id)||record.items.some(x=>x&&x.id===id)).length);
+ $('finale-tasks').textContent=new Intl.NumberFormat('ar-EG').format(progress.completedTasks.length);
  $('finale-certificate').textContent=hasChallenge(record)&&eligible(record)?'١':'٠';
  $('student-name').value=progress.studentName||'';
- $('certificate-date').textContent='تاريخ الإتمام: '+new Intl.DateTimeFormat('ar',{dateStyle:'long'}).format(new Date());
+ $('certificate-date').textContent='تاريخ الإتمام: '+new Intl.DateTimeFormat('ar-EG',{dateStyle:'long'}).format(new Date());
  $('show-certificate').disabled=!hasChallenge(record)||!eligible(record);
  $('print-certificate').disabled=!String(progress.studentName||'').trim();
  renderProgress();

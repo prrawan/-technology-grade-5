@@ -71,7 +71,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
 [hidden]{display:none!important}
 @media(max-width:720px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:8px 12px}.nav{order:3;width:100%;justify-content:center;gap:clamp(12px,6vw,28px);padding:8px 10px}.nav a{font-size:13px}.brand{font-size:16px}.pill{min-height:38px;min-width:38px}.summary{grid-template-columns:1fr}.chest{max-height:190px;max-width:360px;margin:auto}.stats{gap:8px}.stat{min-height:78px}.certificate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.certificate{padding:12px}.certificate h3{font-size:17px}}
 @media(max-width:480px){main{width:calc(100% - 22px);margin-top:14px}.page-title{margin:6px auto 12px}.branch{font-size:25px}.summary{padding:12px;border-radius:17px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:11px}.stat strong{font-size:23px}.stars-grid{gap:10px}.star-card{min-height:116px}.star-emblem{width:54px;height:54px;font-size:37px}.star-card h3{font-size:15px}.star-card p{font-size:12px}.certificate-grid{grid-template-columns:1fr}.certificate{min-height:240px}.cert-art{height:88px}.nav a{font-size:12px}}
-@media print{body{background:#fff}.topbar,main>*:not(#print-certificate),#print-certificate~*{display:none!important}#print-certificate{display:block!important;padding:30mm 18mm;text-align:center;color:#4b342c;border:8px double #c79a45;min-height:240mm}#print-certificate h1{font-size:34pt;color:#811d3b}#print-certificate p{font-size:18pt}#print-certificate .seal{font-size:52pt;color:#d7a13b}}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff;margin:0}main{margin:0!important;width:100%!important}.topbar,main>*:not(#print-certificate),#print-certificate~*{display:none!important}#print-certificate{display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box;height:182mm;overflow:hidden;break-inside:avoid;padding:10mm 18mm;text-align:center;color:#4b342c;border:8px double #c79a45}#rafiq-assistant-root{display:none!important}#print-certificate h1{font-size:30pt;margin:3mm 0;color:#811d3b}#print-certificate h2{margin:2mm 0}#print-certificate p{font-size:16pt;margin:2mm 0}#print-certificate .seal{font-size:34pt;line-height:1.2;color:#d7a13b}}
 </style>
 </head>
 <body>
@@ -115,7 +115,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     <h2 class="section-title" id="stars-title">نجومي</h2>
     <p class="section-sub">الوحدة الأولى · نفكّر بالتكنولوجيا</p>
     <div class="stars-grid">
-      <article class="star-card locked" id="star-lesson-one"><div class="star-emblem" aria-hidden="true">✹</div><h3>التكنولوجيا من حولنا</h3><p>لم تُكتسب بعد</p></article>
+      <article class="star-card locked" id="star-lesson-one"><div class="star-emblem" aria-hidden="true">✹</div><h3>التكنولوجيا في كل زمان</h3><p>لم تُكتسب بعد</p></article>
       <article class="star-card locked" id="star-lesson-two"><div class="star-emblem" aria-hidden="true">✹</div><h3>تكنولوجيا الاتصال</h3><p>لم تُكتسب بعد</p></article>
     </div>
   </section>
@@ -129,7 +129,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
         <p class="cert-status" id="unit-one-cert-status">الشهادة مقفلة · تحدّي الوحدة غير متاح بعد</p>
         <div class="cert-progress" aria-hidden="true"><span id="unit-one-progress"></span></div>
         <label class="achievement-name-label" for="achievement-student-name">اسم الطالب للشهادة</label><input class="achievement-name-input" id="achievement-student-name" type="text" maxlength="60" autocomplete="off" placeholder="اكتب اسمك هنا">
-        <button class="cert-button" id="unit-one-cert-button" type="button" disabled>الشهادة مقفلة　♙</button>
+        <button class="cert-button" id="unit-one-cert-button" type="button" disabled>الشهادة مقفلة<svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" focusable="false" style="vertical-align:-.22em;margin-inline-start:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.6v2.2"/></svg></button>
       </article>
     </div>
     <p class="footnote">تُفتح الشهادة بعد إكمال الدرسين واجتياز تحدّي الوحدة. لا تُحتسب أي شهادة قبل استيفاء الشروط.</p>
@@ -147,8 +147,9 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     {id:'lesson-two-book-delivery',card:'star-lesson-two'}
   ];
   const UNIT_CHALLENGE='unit-one-challenge';
+  const LOCKED_LABEL='الشهادة مقفلة<svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" focusable="false" style="vertical-align:-.22em;margin-inline-start:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.6v2.2"/></svg>';
   const $=id=>document.getElementById(id);
-  const arabic=n=>new Intl.NumberFormat('ar').format(n);
+  const arabic=n=>new Intl.NumberFormat('ar-EG').format(n);
   function readRecord(){
     try{
       const value=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
@@ -181,15 +182,17 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     $('achievement-student-name').value=studentName;
     button.disabled=!certificateEarned||!studentName.trim();
     button.classList.toggle('ready',certificateEarned&&Boolean(studentName.trim()));
-    button.textContent=!certificateEarned?'الشهادة مقفلة　♙':studentName.trim()?'عرض الشهادة / حفظ PDF':'اكتب اسمك لعرض الشهادة';
+    if(!certificateEarned)button.innerHTML=LOCKED_LABEL;else button.textContent=studentName.trim()?'عرض الشهادة / حفظ PDF':'اكتب اسمك لعرض الشهادة';
     $('print-certificate').hidden=!certificateEarned;
+    $('certificate-student-name').textContent=studentName.trim();
+    if(!$('certificate-date').textContent)$('certificate-date').textContent='تاريخ الاستحقاق: '+new Intl.DateTimeFormat('ar-EG',{dateStyle:'long'}).format(new Date());
   }
   $('unit-one-cert-button').addEventListener('click',()=>{
     const record=readRecord();
     const studentName=String(record.challengeProgress.studentName||'').trim();
     if(LESSONS.every(item=>hasAward(record,item.id))&&hasAward(record,UNIT_CHALLENGE)&&studentName){
       $('certificate-student-name').textContent=studentName;
-      $('certificate-date').textContent='تاريخ الاستحقاق: '+new Intl.DateTimeFormat('ar',{dateStyle:'long'}).format(new Date());
+      $('certificate-date').textContent='تاريخ الاستحقاق: '+new Intl.DateTimeFormat('ar-EG',{dateStyle:'long'}).format(new Date());
       $('print-certificate').hidden=false;
       window.print();
     }
@@ -203,7 +206,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     const hasName=Boolean(event.target.value.trim());
     $('unit-one-cert-button').disabled=!earned||!hasName;
     $('unit-one-cert-button').classList.toggle('ready',earned&&hasName);
-    $('unit-one-cert-button').textContent=!earned?'الشهادة مقفلة　♙':hasName?'عرض الشهادة / حفظ PDF':'اكتب اسمك لعرض الشهادة';
+    if(!earned)$('unit-one-cert-button').innerHTML=LOCKED_LABEL;else $('unit-one-cert-button').textContent=hasName?'عرض الشهادة / حفظ PDF':'اكتب اسمك لعرض الشهادة';
   });
   window.addEventListener('storage',event=>{if(event.key===KEY)render();});
   window.addEventListener('pageshow',render);

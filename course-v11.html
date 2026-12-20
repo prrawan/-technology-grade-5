@@ -6637,7 +6637,7 @@ body.embedded .activity-wrapper{box-shadow:none}
       /* اكتمال المسارين معًا وعرض نتيجة التوقّع وزر فتح الرسالتين */
       function finishBothPaths() {
         state.isRunning = false;
-        state.isCompleted = true;
+        state.isCompleted = true; try{parent.postMessage({type:&#x27;delivery-voice&#x27;,cue:&#x27;result&#x27;},&#x27;*&#x27;);}catch(e){}
 
         predictionResult.classList.remove(&#x27;match&#x27;, &#x27;mismatch&#x27;);
         if (state.prediction === &#x27;text&#x27;) {
@@ -6686,10 +6686,11 @@ body.embedded .activity-wrapper{box-shadow:none}
           checkYesBtn.classList.add(&#x27;correct&#x27;);
           checkFeedback.classList.add(&#x27;good&#x27;, &#x27;show&#x27;);
           checkFeedback.textContent = &#x27;أحسنت! وصل مكان اللقاء (المكتبة) ووقته (الساعة العاشرة) كاملين وبنفس الدقة في الطريقتين.&#x27;;
-          conclusionCard.classList.add(&#x27;show&#x27;);
+          conclusionCard.classList.add(&#x27;show&#x27;); try{parent.postMessage({type:&#x27;delivery-voice&#x27;,cue:&#x27;correct&#x27;},&#x27;*&#x27;);}catch(e){}
         } else {
           checkNoBtn.classList.add(&#x27;incorrect&#x27;);
           checkFeedback.classList.add(&#x27;try&#x27;, &#x27;show&#x27;);
+          try{parent.postMessage({type:&#x27;delivery-voice&#x27;,cue:&#x27;wrong&#x27;},&#x27;*&#x27;);}catch(e){}
           checkFeedback.textContent = &#x27;ألقِ نظرة ثانية على النص داخل الظرف الورقي وداخل إشعار الهاتف؛ هل تلاحظ أنهما متطابقان تمامًا؟ جرّب الإجابة مرة أخرى.&#x27;;
         }
       }
@@ -6762,7 +6763,7 @@ body.embedded .activity-wrapper{box-shadow:none}
         conclusionCard.classList.remove(&#x27;show&#x27;);
       }
 
-      resetBtn.addEventListener(&#x27;click&#x27;, () =&gt; { messageDialog.close(); resetActivity(); predictPaperBtn.focus(); });
+      resetBtn.addEventListener(&#x27;click&#x27;, () =&gt; { messageDialog.close(); resetActivity(); try{parent.postMessage({type:&#x27;delivery-voice&#x27;,cue:&#x27;reset&#x27;},&#x27;*&#x27;);}catch(e){} predictPaperBtn.focus(); });
     })();
   &lt;/script&gt;
 
