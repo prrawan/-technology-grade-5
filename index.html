@@ -270,10 +270,11 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
   }
   function setupChallengeFinal(page) {
     const d=page.document, lesson=d.querySelector('[data-view="communication"]');
-    const root=lesson?.querySelector('#book-final-inline')?.shadowRoot;
-    if(!root||lesson.dataset.challengeFinalBound==='true')return;
+    if(!lesson||lesson.dataset.challengeFinalBound==='true')return;
     lesson.dataset.challengeFinalBound='true';
+    let root=null;
     function render(){
+      if(!root)return;
       const button=root.querySelector('button[title*="تحدّي الوحدة"]');
       if(!button)return;
       let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
@@ -283,12 +284,21 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       const unlocked=earned('lesson-one-final-assessment')&&earned('lesson-two-book-delivery');
       button.disabled=!unlocked;
       button.textContent=unlocked?'انتقل إلى تحدّي الوحدة ←':'أكمل الدرس الأول لاكتساب النجمتين';
-      button.title=unlocked?'ابدأ تحدّي الوحدة الأولى':'تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين';
+      button.title=unlocked?'تحدّي الوحدة متاح':'تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين';
       button.onclick=unlocked?()=>window.top.location.assign(new URL('challenge.html',window.top.location.href).href):null;
     }
-    new MutationObserver(render).observe(root,{childList:true,subtree:true});
+    const discovery=new MutationObserver(()=>{
+      const host=lesson.querySelector('#book-final-inline');
+      if(!host?.shadowRoot)return;
+      root=host.shadowRoot;
+      discovery.disconnect();
+      new MutationObserver(render).observe(root,{childList:true,subtree:true});
+      render();
+    });
+    discovery.observe(d,{childList:true,subtree:true});
+    const host=lesson.querySelector('#book-final-inline');
+    if(host?.shadowRoot){root=host.shadowRoot;discovery.disconnect();new MutationObserver(render).observe(root,{childList:true,subtree:true});render();}
     page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
-    render();
   }
   function setupLesson1(page) {
     const d = page.document, lesson = d.querySelector('.first-lesson[data-view="lesson"]');
