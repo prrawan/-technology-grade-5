@@ -55,7 +55,7 @@ function injectSettings(doc,win){
  '<label><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-motion"/></svg></span><span>تقليل الحركة</span><input id="reduce-motion" type="checkbox" role="switch"></label>',
  '<div class="pref-section-title">الأدلة والمساعدة</div>',
  '<a class="pref-guide-link" href="docs/user-guide.html" target="_blank" rel="noopener"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-book"/></svg><span>دليل استخدام الموقع</span></a>',
- '<button class="pref-teacher-link" id="teacher-guide-button" type="button" disabled title="سيُربط عند توفير دليل المعلم"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-school"/></svg><span>دليل المعلم · سيُضاف لاحقًا</span></button>',
+ '<button class="pref-teacher-link" id="teacher-guide-button" type="button" title="زر جاهز لربط دليل المعلم لاحقًا"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-school"/></svg><span>دليل المعلم · سيُضاف لاحقًا</span></button>',
  '<div class="pref-section-title">إدارة الرحلة</div>',
  '<div class="settings-actions"><button id="restore-defaults" type="button">استعادة الإعدادات الافتراضية</button><button id="restart-journey" type="button">إعادة بدء الرحلة وحذف التقدم</button></div>',
  '<p id="settings-status" role="status" aria-live="polite" style="margin:0;text-align:center;font-size:.82rem;color:var(--vr-muted)"></p>'
@@ -67,6 +67,7 @@ function injectSettings(doc,win){
  font.addEventListener('change',()=>update({fontSize:font.value}));
  contrast.addEventListener('change',()=>update({highContrast:contrast.checked}));
  motion.addEventListener('change',()=>update({reduceMotion:motion.checked}));
+ $('teacher-guide-button').addEventListener('click',()=>{$('settings-status').textContent='سيُربط دليل المعلم هنا عند توفير ملف الدليل.';});
  $('restore-defaults').addEventListener('click',()=>{prefs={...DEFAULTS};save();$('settings-status').textContent='تمت استعادة الإعدادات الافتراضية. إنجازاتك محفوظة.';});
  $('restart-journey').addEventListener('click',()=>{if(!(win||window).confirm('هل تريد إعادة بدء الرحلة؟ سيُحذف التقدم والنجوم والشهادة المحفوظة على هذا الجهاز. لا يمكن التراجع عن هذه الخطوة.'))return;try{localStorage.removeItem(PROGRESS_KEY);}catch{}try{(win||window).top.location.reload();}catch{(win||window).location.reload();}});
  sync();
