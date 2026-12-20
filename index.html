@@ -273,10 +273,10 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
     const d=page.document, lesson=d.querySelector('[data-view="communication"]');
     if(!lesson||lesson.dataset.challengeFinalBound==='true')return;
     lesson.dataset.challengeFinalBound='true';
-    let root=null;
+    let root=null, resultObserver=null;
     function render(){
       if(!root)return;
-      const button=root.querySelector('button[title*="تحدّي الوحدة"]');
+      const button=root.querySelector('#btn-open-challenge');
       if(!button)return;
       let record={};try{record=JSON.parse(page.localStorage.getItem('technology-grade5:achievements:v1')||'{}')||{};}catch{}
       const completed=Array.isArray(record.completed)?record.completed:[];
@@ -284,22 +284,36 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       const earned=id=>completed.includes(id)||items.some(x=>x&&x.id===id);
       const unlocked=earned('lesson-one-final-assessment')&&earned('lesson-two-book-delivery');
       button.disabled=!unlocked;
+      button.setAttribute('aria-disabled',String(!unlocked));
       button.textContent=unlocked?'انتقل إلى تحدّي الوحدة ←':'أكمل الدرس الأول لاكتساب النجمتين';
       button.title=unlocked?'تحدّي الوحدة متاح':'تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين';
-      button.onclick=unlocked?()=>window.top.location.assign(new URL('challenge.html',window.top.location.href).href):null;
+      button.onclick=unlocked?()=>page.top.location.assign(new URL('challenge.html',page.top.location.href).href):null;
     }
-    const discovery=new MutationObserver(()=>{
+    function watchResult(){
+      if(!root)return;
+      const existing=root.querySelector('#btn-open-challenge');
+      if(existing){render();return;}
+      resultObserver=new MutationObserver(()=>{
+        if(!root.querySelector('#btn-open-challenge'))return;
+        resultObserver.disconnect();
+        resultObserver=null;
+        render();
+      });
+      resultObserver.observe(root,{childList:true,subtree:true});
+    }
+    function attach(){
       const host=lesson.querySelector('#book-final-inline');
-      if(!host?.shadowRoot)return;
+      if(!host?.shadowRoot)return false;
       root=host.shadowRoot;
       discovery.disconnect();
-      new MutationObserver(render).observe(root,{childList:true,subtree:true});
-      render();
-    });
+      watchResult();
+      return true;
+    }
+    const discovery=new MutationObserver(()=>{attach();});
     discovery.observe(d,{childList:true,subtree:true});
-    const host=lesson.querySelector('#book-final-inline');
-    if(host?.shadowRoot){root=host.shadowRoot;discovery.disconnect();new MutationObserver(render).observe(root,{childList:true,subtree:true});render();}
+    if(attach())discovery.disconnect();
     page.addEventListener('storage',event=>{if(event.key==='technology-grade5:achievements:v1')render();});
+    page.addEventListener('technology-grade5:achievements-updated',render);
   }
   function setupLesson1(page) {
     const d = page.document, lesson = d.querySelector('.first-lesson[data-view="lesson"]');
@@ -445,6 +459,7 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       record.items.push({id,title:'نجمة الدرس الأول · التكنولوجيا في كل زمان',earnedAt:new Date().toISOString()});
       try { page.localStorage.setItem('technology-grade5:achievements:v1',JSON.stringify(record)); }
       catch(error) { console.warn('تعذّر حفظ إنجاز نجمة الدرس الأول.',error); }
+      page.dispatchEvent(new page.CustomEvent('technology-grade5:achievements-updated'));
       updateAwards();
       const toast=d.createElement('div');
       toast.className='lesson-one-star-toast';
@@ -634,13 +649,14 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
       }
       function showCompletion(){
         const card=root.querySelector('#interaction-card'),restart=root.querySelector('#btn-replay-all');
-        if(!card)return;
+        if(!card||card.querySelector('.success-panel'))return;
         let record=readAwards(),awarded=false;
         const awardId='lesson-two-book-delivery';
         if(!record.completed.includes(awardId)){
           record.stars+=1;record.completed.push(awardId);
           record.items.push({id:awardId,title:'نجمة الدرس الثاني · تكنولوجيا الاتصال',earnedAt:new Date().toISOString()});
           try{page.localStorage.setItem('technology-grade5:achievements:v1',JSON.stringify(record));}catch(error){console.warn('تعذّر حفظ إنجاز النجمة.',error);}
+          page.dispatchEvent(new page.CustomEvent('technology-grade5:achievements-updated'));
           awarded=true;
         }
         const firstTry=root.querySelectorAll('.skill-card.first-try').length;
@@ -658,11 +674,11 @@ button:focus-visible{outline:3px solid #731c36;outline-offset:3px}
             </div>
             <p class="challenge-note">${firstTry} من 4 مهارات أُنجزت دون تلميح.</p>
             <div class="success-actions">
-              <button type="button" class="btn-primary" disabled aria-disabled="true" title="تحدّي الوحدة غير متاح بعد">انتقل إلى تحدّي الوحدة ←</button>
+              <button type="button" class="btn-primary" id="btn-open-challenge" disabled aria-disabled="true" title="تحدّي الوحدة متاح بعد اكتساب نجمتَي الدرسين">أكمل الدرس الأول لاكتساب النجمتين</button>
               <button type="button" class="btn-secondary" id="btn-back-unit">العودة إلى الوحدة</button>
               <span id="replay-slot"></span>
             </div>
-            <p class="challenge-note" role="status">تحدّي الوحدة غير جاهز بعد؛ سيُفعّل هذا الزر عند إتاحته.</p>
+            <p class="challenge-note" id="challenge-unlock-status" role="status">أكمل الدرس الأول لاكتساب النجمتين وفتح التحدّي.</p>
           </section>`;
         root.querySelector('.app-shell')?.classList.add('final-state');
         for(const child of lesson.children){if(!child.matches('.return,h1,.signal-game'))child.hidden=true;}
