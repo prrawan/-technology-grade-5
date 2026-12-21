@@ -74,12 +74,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
 @media print{@page{size:A4 landscape;margin:12mm}body{background:#fff;margin:0}main{margin:0!important;width:100%!important}.topbar,main>*:not(#print-certificate),#print-certificate~*{display:none!important}#print-certificate{display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box;height:182mm;overflow:hidden;break-inside:avoid;padding:10mm 18mm;text-align:center;color:#4b342c;border:8px double #c79a45}#rafiq-assistant-root{display:none!important}#print-certificate h1{font-size:30pt;margin:3mm 0;color:#811d3b}#print-certificate h2{margin:2mm 0}#print-certificate p{font-size:16pt;margin:2mm 0}#print-certificate .seal{font-size:34pt;line-height:1.2;color:#d7a13b}}
 </style>
 </head>
-<body>
-<header class="topbar">
-  <a class="brand" href="index.html" aria-label="رحلة التكنولوجيا - الرئيسية"><span class="brand-mark" aria-hidden="true">⌛</span><span>رحلة التكنولوجيا</span></a>
-  <nav class="nav" aria-label="التنقل الرئيسي"><a href="index.html">الرئيسية</a><a href="index.html#village">خريطة الوحدات</a><a href="about.html">عن المشروع</a></nav>
-  <div class="top-actions"><a class="pill star-count" href="#stars" aria-label="إجمالي النجوم"><span id="header-star-count">٠</span> <span aria-hidden="true">✦</span></a><a class="pill trophy" href="achievements.html" aria-label="إنجازاتي" title="إنجازاتي">♜</a></div>
-</header>
+<body data-site-page="achievements">
 <main>
   <h1 class="page-title"><span class="branch" aria-hidden="true">❧</span>إنجازاتي<span class="branch" aria-hidden="true">❧</span></h1>
   <div class="decor" aria-hidden="true"><span>✦</span></div>
@@ -134,7 +129,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     </div>
     <p class="footnote">تُفتح الشهادة بعد إكمال الدرسين واجتياز تحدّي الوحدة. لا تُحتسب أي شهادة قبل استيفاء الشروط.</p>
   </section>
-  <a class="home-button" href="index.html">← العودة إلى الصفحة الرئيسية</a>
+  <a class="home-button" href="index.html#main">← العودة إلى الصفحة الرئيسية</a>
   <div class="footer-pattern" aria-hidden="true"></div>
   <section id="print-certificate" hidden><div class="seal">✦</div><h1>شهادة إتمام الوحدة الأولى</h1><p>تشهد رحلة التكنولوجيا بأن الطالب / الطالبة</p><h2 id="certificate-student-name"></h2><h2>أتمّ الوحدة الأولى: نفكّر بالتكنولوجيا</h2><p>واجتاز تحدّي الوحدة بنجاح.</p><p id="certificate-date"></p><div class="seal">✹</div></section>
 </main>
@@ -164,7 +159,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
     const earned=LESSONS.filter(item=>hasAward(record,item.id)).length;
     const certificateEarned=earned===2&&hasAward(record,UNIT_CHALLENGE);
     // Use the stored total from the existing achievement ledger, never invent rewards.
-    $('header-star-count').textContent=arabic(record.stars);
+    
     $('star-total').textContent=arabic(record.stars)+' ✦';
     $('certificate-count').textContent=arabic(certificateEarned?1:0);
     $('unit-progress').textContent=arabic(certificateEarned?1:0)+' من ١';
@@ -215,6 +210,7 @@ main{width:min(1120px,calc(100% - 32px));margin:22px auto 36px}
 })();
 </script>
 <script src="assets/rafiq-assistant.js" defer></script>
+<script src="assets/site-header.js" defer></script>
 <script src="assets/site-preferences.js" defer></script>
 </body>
 </html>

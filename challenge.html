@@ -69,12 +69,7 @@ html,body{height:auto!important}.certificate-frame p{margin:2mm auto!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body>
-<header class="topbar">
-<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">⌛</span>رحلة التكنولوجيا</a>
-<nav class="nav" aria-label="التنقل الرئيسي"><a href="index.html">الرئيسية</a><a href="index.html#village">خريطة الوحدات</a><a href="about.html">عن المشروع</a></nav>
-<div class="top-actions"><a class="pill" href="achievements.html" aria-label="إجمالي النجوم"><span id="star-count">٠</span> ✦</a></div>
-</header>
+<body data-site-page="challenge">
 <main>
 <h1 class="page-title"><span class="sprig" aria-hidden="true">❧</span>تحدّي الوحدة الأولى<span class="sprig" aria-hidden="true">❧</span></h1>
 <div class="subtitle"><span>مهمّة في القرية</span></div>
@@ -119,7 +114,7 @@ html,body{height:auto!important}.certificate-frame p{margin:2mm auto!important}
 <div class="finale-actions">
 <button class="primary" id="show-certificate" type="button">عرض الشهادة</button>
 <a class="secondary" href="achievements.html">إنجازاتي</a>
-<a class="secondary" href="index.html">العودة إلى الرئيسية</a>
+<a class="secondary" href="index.html#main">العودة إلى الرئيسية</a>
 </div>
 <section class="certificate-preview" id="certificate-preview" hidden aria-label="شهادة إتمام الوحدة الأولى">
 <div class="certificate-frame">
@@ -159,7 +154,7 @@ function eligible(r){const done=Array.isArray(r.completed)?r.completed:[];const 
 function hasChallenge(r){return (Array.isArray(r.completed)&&r.completed.includes(CHALLENGE))||(Array.isArray(r.items)&&r.items.some(x=>x&&x.id===CHALLENGE));}
 function readProgress(){const p=record.challengeProgress&&typeof record.challengeProgress==='object'?record.challengeProgress:{};return{completedTasks:Array.isArray(p.completedTasks)?p.completedTasks.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[],task1Index:Math.max(0,Math.min(3,Number(p.task1Index)||0)),task2Pairs:Array.isArray(p.task2Pairs)?p.task2Pairs:[],task3Assignments:p.task3Assignments&&typeof p.task3Assignments==='object'?p.task3Assignments:{},task4Step:Math.max(0,Math.min(2,Number(p.task4Step)||0)),studentName:typeof p.studentName==='string'?p.studentName.slice(0,60):''};}
 function save(){record=readRecord();record.challengeProgress=progress;localStorage.setItem(KEY,JSON.stringify(record));}
-function countStars(){const n=Math.max(0,Number(record.stars)||0);$('star-count').textContent=new Intl.NumberFormat('ar-EG').format(n);}
+function countStars(){/* the shared site header shows the star count */}
 function done(n){return progress.completedTasks.includes(n);}
 function completeTask(n){if(!done(n)){progress.completedTasks.push(n);progress.completedTasks.sort((a,b)=>a-b);save();}renderProgress();$('hint').hidden=true;if(n===3){$('next').hidden=true;feedback('رائع! أتممت المهمات الأربع. نستعد الآن لمشهد ختام الوحدة وشهادتك.','good');setTimeout(finishChallenge,900);return;}$('next').hidden=false;feedback('أحسنت! أنجزت هذه المهمة بنجاح. أصبح بإمكانك الانتقال إلى المهمة التالية.','good');}
 function feedback(message,type){const el=$('feedback');el.textContent=message;el.className='feedback show '+type;}
@@ -232,6 +227,7 @@ $('print-certificate').addEventListener('click',()=>{record=readRecord();if(elig
 })();
 </script>
 <script src="assets/rafiq-assistant.js" defer></script>
+<script src="assets/site-header.js" defer></script>
 <script src="assets/site-preferences.js" defer></script>
 </body>
 </html>
