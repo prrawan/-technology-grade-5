@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+const SITE_ROOT=new URL('..',document.currentScript?.src||location.href).href,siteUrl=p=>new URL(p,SITE_ROOT).href;
 const PREF_KEY='technology-grade5:preferences:v1',PROGRESS_KEY='technology-grade5:achievements:v1';
 const DEFAULTS={soundEnabled:true,volume:0.8,fontSize:'normal',highContrast:false,reduceMotion:false};
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number(v)));
@@ -63,8 +64,8 @@ function injectSettings(doc,win){
  '<label><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-palette"/></svg></span><span>التباين العالي</span><input id="high-contrast" type="checkbox" role="switch"></label>',
  '<label><span class="vr-pref-ic"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-motion"/></svg></span><span>تقليل الحركة</span><input id="reduce-motion" type="checkbox" role="switch"></label>',
  '<div class="pref-section-title">الأدلة والمساعدة</div>',
- '<a class="pref-guide-link" href="docs/user-guide.html" target="_blank" rel="noopener"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-book"/></svg><span>دليل استخدام الموقع</span></a>',
- '<a class="pref-teacher-link" id="teacher-guide-button" href="teacher-guide.html" target="_blank" rel="noopener"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-book"/></svg><span>دليل المعلم</span></a>',
+ '<a class="pref-guide-link" href="'+siteUrl('docs/user-guide.html')+'" target="_blank" rel="noopener"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-book"/></svg><span>دليل استخدام الموقع</span></a>',
+ '<a class="pref-teacher-link" id="teacher-guide-button" href="'+siteUrl('teacher-guide.html')+'" target="_blank" rel="noopener"><svg class="vr-ic" aria-hidden="true"><use href="#vr-i-book"/></svg><span>دليل المعلم</span></a>',
  '<div class="pref-section-title">إدارة الرحلة</div>',
  '<div class="settings-actions"><button id="restore-defaults" type="button">استعادة الإعدادات الافتراضية</button><button id="restart-journey" type="button">إعادة بدء الرحلة وحذف التقدم</button></div>',
  '<p id="settings-status" role="status" aria-live="polite" style="margin:0;text-align:center;font-size:.82rem;color:var(--vr-muted)"></p>'
@@ -88,7 +89,7 @@ function injectSettings(doc,win){
  motion.addEventListener('change',()=>update({reduceMotion:motion.checked}));
  
  $('restore-defaults').addEventListener('click',()=>{prefs={...DEFAULTS};save();$('settings-status').textContent='تمت استعادة الإعدادات الافتراضية. إنجازاتك محفوظة.';});
- $('restart-journey').addEventListener('click',()=>{if(!(win||window).confirm('هل تريد إعادة بدء الرحلة؟ سيُحذف التقدم والنجوم والشهادة المحفوظة على هذا الجهاز. لا يمكن التراجع عن هذه الخطوة.'))return;try{localStorage.removeItem(PROGRESS_KEY);}catch{}try{const t=(win||window).top;t.location.assign(t.location.pathname+t.location.search);}catch{(win||window).location.reload();}});
+ $('restart-journey').addEventListener('click',()=>{if(!(win||window).confirm('هل تريد إعادة بدء الرحلة؟ سيُحذف التقدم والنجوم والشهادة المحفوظة على هذا الجهاز. لا يمكن التراجع عن هذه الخطوة.'))return;try{localStorage.removeItem(PROGRESS_KEY);}catch{}try{(win||window).top.location.assign(siteUrl('index.html'));}catch{(win||window).location.assign(siteUrl('index.html'));}});
  sync();
 }
 window.addEventListener('storage',event=>{if(event.key===PREF_KEY){prefs=readPrefs();applyEverywhere();}});
